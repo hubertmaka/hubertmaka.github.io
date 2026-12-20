@@ -10,24 +10,44 @@ Not a goal: a blog, a CMS or analytics.
 ## Idea
 
 Most of the projects separate signal from noise: speech from street noise, real links from phishing,
-an original document from an altered one. Two colours carry that meaning through the whole site:
+an original document from an altered one. Two kinds of mark carry that meaning through the whole site:
 
-- **signal** (cobalt): clean, correct, verified
-- **noise** (ochre): noisy, wrong, altered
+- **signal**: solid blue. Clean, correct, verified.
+- **noise**: pale ink, always hatched. Noisy, wrong, altered. The hatching keeps the meaning readable without colour.
 
-Colour is not used for decoration. The memorable element is the opening: a real recording from the master's
-thesis, with a line you can drag between the noisy version and the one cleaned by the model.
+The look is inspired by the [Hermes Agent site](https://hermesagent.com): one dark theme, very light condensed headings, electric
+blue, small monospaced labels, demos in desktop windows and engraved pictures. Only the manner is borrowed. Every picture
+here is drawn by `scripts/make_engravings.py`, and the one behind the opening is data: the opening recording wrapped
+around a centre, noisy rays on the left, cleaned rays on the right.
 
-| Token | Light | Dark |
+| Token | Value | Use |
 |---|---|---|
-| paper | `#FFFFFF` | `#0D1633` |
-| wash (demo background) | `#EDF1F8` | `#16214A` |
-| ink | `#0F1B3D` | `#E9EEFA` |
-| signal | `#1A46C4` | `#7095F2` |
-| noise | `#C96A00` | `#D6851F` |
+| night, paper, panel | `#0C0C22`, `#19192F`, `#111129` | alternating sections, demo windows |
+| ink, muted | `#F4F4FA`, `#B7B7CF` | text |
+| blue | `#0000F2` | frame, pictures, selected and main controls, never thin marks on dark |
+| signal | `#6A72FF` | marks in charts, 3:1 or better on every background |
+| noise | `#D8D3C4` | hatched marks in charts |
 
-Type: **Półtawski Nowy** for headings, a revival of the typeface Adam Półtawski drew in the 1920s for Polish.
-**Atkinson Hyperlegible Next** for text and controls.
+Type: **Oswald** at weight 200 to 300 for headings, **Mona Sans** for text and, condensed, for buttons and the menu,
+**Martian Mono** for labels and code. All three have Polish letters and the SIL Open Font License.
+
+## Recordings and the comparison of models
+
+The opening uses a test recording with the voice 12.2 dB above the noise, chosen because the noise is easy to see and
+hear and the model removes it cleanly. The thesis section has one example for each of the four test speakers: of the 20
+published examples, the one with the highest DNSMOS after cleaning. They sit 6.0, 8.1, 14.3 and 14.4 dB above the noise.
+The page says that this shows the model at its best.
+
+The comparison covers the eight models evaluated in the thesis. `scripts/export_models.py` averages the per-file results
+and checks them against the thesis tables wherever those have the value. The noisy input without gaps was scored only for
+290 files from two speakers, so "before and after" is quoted on those same files (2.65 to 3.77), not against the mean of
+all 597 (3.75).
+
+Left out on purpose:
+
+- **PESQ, STOI, SI-SDR**: for MelReGAN they are counted against a resynthesised original, so they do not compare.
+- **Processing time**: the GPU was not synchronised during the measurement, so fast models may look faster than they are.
+- **Sound of the other models**: their output is not in the evaluation repository.
 
 ## Approaches considered
 
@@ -39,7 +59,7 @@ Type: **Półtawski Nowy** for headings, a revival of the typeface Adam Półtaw
 
 | Project | What runs | Honest label |
 |---|---|---|
-| Speech enhancement | Recordings and model output from the test set | Recorded results |
+| Speech enhancement | Recordings and model output from the test set, results of eight models | Recorded results |
 | Culinary agent | Example in the shape of the real API response | Sample data |
 | Post-quantum benchmark | Measured results, and ML-KEM live in the browser | Live and recorded |
 | Digital notary | Real SHA-256, register kept in memory | Simulated register |
