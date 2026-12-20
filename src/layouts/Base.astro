@@ -1,0 +1,48 @@
+---
+import '@fontsource-variable/poltawski-nowy';
+import '@fontsource-variable/atkinson-hyperlegible-next';
+import '../styles/site.css';
+import { person, ui, type Lang } from '../content/site.ts';
+interface Props { lang: Lang; title?: string }
+const { lang, title = ui.title[lang] } = Astro.props;
+const here = new URL(Astro.url.pathname, Astro.site);
+const card = new URL('/og.png', Astro.site);
+const profile = { '@context': 'https://schema.org', '@type': 'Person', name: person.name, url: Astro.site, jobTitle: 'Software engineer', sameAs: [person.github, person.linkedin] };
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={ui.description[lang]} />
+    <link rel="canonical" href={here} />
+    <link rel="alternate" hreflang="en" href={new URL('/', Astro.site)} />
+    <link rel="alternate" hreflang="pl" href={new URL('/pl/', Astro.site)} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={ui.description[lang]} />
+    <meta property="og:url" content={here} />
+    <meta property="og:image" content={card} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1633" media="(prefers-color-scheme: dark)" />
+    <script type="application/ld+json" set:html={JSON.stringify(profile)} />
+    <script is:inline>
+      try { const theme = localStorage.getItem('theme'); if (theme) document.documentElement.dataset.theme = theme; } catch {}
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#content">{ui.skip[lang]}</a>
+    <slot />
+    <script>
+      document.querySelector('[data-theme-button]')?.addEventListener('click', () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+        root.dataset.theme = dark ? 'light' : 'dark';
+        try { localStorage.setItem('theme', root.dataset.theme); } catch {}
+      });
+    </script>
+  </body>
+</html>
