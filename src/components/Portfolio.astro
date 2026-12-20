@@ -1,0 +1,139 @@
+---
+import { Image } from 'astro:assets';
+import { about, contact, education, hero, isTodo, more, person, projects, projectsIntro, skills, ui, work, type Lang } from '../content/site.ts';
+import Base from '../layouts/Base.astro';
+import Header from './Header.astro';
+import Project from './Project.astro';
+import Todo from './Todo.astro';
+import HeroSlider from '../demos/HeroSlider.tsx';
+import ThesisPlayer from '../demos/ThesisPlayer.tsx';
+import RecipeDemo from '../demos/RecipeDemo.tsx';
+import PqBench from '../demos/PqBench.tsx';
+import NotaryDemo from '../demos/NotaryDemo.tsx';
+import PhishingCheck from '../demos/PhishingCheck.tsx';
+import GestureMatrix from '../demos/GestureMatrix.tsx';
+import WorkList from '../demos/WorkList.tsx';
+import portrait from '../assets/hubert-maka.jpg';
+
+const { lang } = Astro.props as { lang: Lang };
+const cv = person.cv[lang];
+const dev = import.meta.env.DEV;
+---
+<Base lang={lang}>
+  <Header lang={lang} />
+  <main id="content">
+    <section aria-label={person.name}>
+      <h1 class="hero-name">{person.name}</h1>
+      <div class="hero-band"><HeroSlider lang={lang} client:load /></div>
+      <div class="hero-text">
+        <p class="hero-lead">{hero.lead[lang]}</p>
+        <div class="hero-side">
+          <p>{hero.side[lang]}</p>
+          <p class="hero-links">
+            <a href={person.github}>GitHub</a>
+            <a href={person.linkedin}>LinkedIn</a>
+            <a href={`mailto:${person.email}`}>E-mail</a>
+            {typeof cv === 'string' ? <a href={cv}>CV (PDF)</a> : <Todo value={cv} lang={lang} />}
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section id="projects" aria-labelledby="projects-title">
+      <div class="section">
+        <h2 class="section-title" id="projects-title">{ui.nav.projects[lang]}</h2>
+        <p class="section-intro">{projectsIntro[lang]}</p>
+        <ul class="project-index">
+          {projects.map((project) => <li><a href={`#${project.id}`}><strong>{project.title[lang]}</strong><span>{project.short[lang]}</span></a></li>)}
+        </ul>
+      </div>
+      {projects.map((project) => (
+        <Project project={project} lang={lang}>
+          {project.id === 'speech-enhancement' && <ThesisPlayer lang={lang} client:visible={{ rootMargin: '600px' }} />}
+          {project.id === 'culinary-agent' && <RecipeDemo lang={lang} client:visible={{ rootMargin: '600px' }} />}
+          {project.id === 'post-quantum' && <PqBench lang={lang} client:visible={{ rootMargin: '600px' }} />}
+          {project.id === 'digital-notary' && <NotaryDemo lang={lang} client:visible={{ rootMargin: '600px' }} />}
+          {project.id === 'phishing' && <PhishingCheck lang={lang} client:visible={{ rootMargin: '600px' }} />}
+          {project.id === 'gestures' && <GestureMatrix lang={lang} client:visible={{ rootMargin: '600px' }} />}
+        </Project>
+      ))}
+    </section>
+
+    <section class="section" aria-labelledby="more-title">
+      <h2 class="section-title" id="more-title">{more.title[lang]}</h2>
+      <p class="section-intro">{more.intro[lang]}</p>
+      <WorkList lang={lang} client:visible={{ rootMargin: '600px' }} />
+    </section>
+
+    <section class="section" id="experience" aria-labelledby="experience-title">
+      <h2 class="section-title" id="experience-title">{work.title[lang]}</h2>
+      <div class="timeline">
+        {work.jobs.map((job) => (
+          <div class="timeline-item">
+            <div>
+              <h3>{job.role[lang]}</h3>
+              {(dev || !isTodo(job.company) || !isTodo(job.dates)) && <p class="timeline-meta"><Todo value={job.company} lang={lang} /> <Todo value={job.dates} lang={lang} /></p>}
+            </div>
+            <ul>
+              {job.points.map((point) => <li>{point[lang]}</li>)}
+              {dev && <li><Todo value={job.missing} lang={lang} /></li>}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="section" id="education" aria-labelledby="education-title">
+      <h2 class="section-title" id="education-title">{education.title[lang]}</h2>
+      <p class="section-intro">{education.school[lang]}</p>
+      <div class="timeline">
+        {education.items.map((item) => (
+          <div class="timeline-item">
+            <div>
+              <h3>{item.degree[lang]}</h3>
+              {(dev || !isTodo(item.dates)) && <p class="timeline-meta"><Todo value={item.dates} lang={lang} /></p>}
+            </div>
+            <div>
+              <p>{item.text[lang]}</p>
+              <p><a href={item.project}>{education.thesis[lang]}</a></p>
+            </div>
+          </div>
+        ))}
+      </div>
+      {dev && <p style="margin-top:1.5rem"><Todo value={education.certificates} lang={lang} /></p>}
+    </section>
+
+    <section class="section" id="skills" aria-labelledby="skills-title">
+      <h2 class="section-title" id="skills-title">{skills.title[lang]}</h2>
+      <table class="skills">
+        <thead class="visually-hidden"><tr><th>{skills.columns.area[lang]}</th><th>{skills.columns.tools[lang]}</th><th>{skills.columns.where[lang]}</th></tr></thead>
+        <tbody>
+          {skills.rows.map((row) => <tr><th scope="row">{row.area[lang]}</th><td>{lang === 'pl' && row.toolsPl ? row.toolsPl : row.tools}</td><td>{row.where[lang]}</td></tr>)}
+        </tbody>
+      </table>
+    </section>
+
+    <section class="section" aria-labelledby="about-title">
+      <h2 class="section-title" id="about-title">{about.title[lang]}</h2>
+      <div class="about">
+        <div>
+          <Image src={portrait} alt={about.photo[lang]} widths={[304, 608]} sizes="19rem" />
+          <Todo value={about.photoTodo} lang={lang} />
+        </div>
+        <div class="about-text">
+          {about.text.map((text) => <p>{text[lang]}</p>)}
+          {dev && <p><Todo value={about.missing} lang={lang} /></p>}
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <section class="contact" id="contact" aria-labelledby="contact-title">
+      <h2 class="section-title" id="contact-title">{contact.title[lang]}</h2>
+      <a class="contact-mail" href={`mailto:${person.email}`}>{person.email}</a>
+      <p class="contact-links"><a href={person.linkedin}>LinkedIn</a><a href={person.github}>GitHub</a></p>
+    </section>
+    <div class="site-footer"><p>{contact.footer[lang]}</p><p class="contact-links">{contact.credits.map(({ label, href }) => <a href={href}>{label}</a>)}</p></div>
+  </footer>
+</Base>

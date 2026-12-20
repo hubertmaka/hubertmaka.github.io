@@ -1,0 +1,7 @@
+---
+import { isTodo, ui, type Lang, type Todo } from '../content/site.ts';
+interface Props { value: Todo | string | undefined; lang: Lang }
+const { value, lang } = Astro.props;
+const show = import.meta.env.DEV;
+---
+{typeof value === 'string' ? value : isTodo(value) && show && <span class="todo">{ui.toFill[lang]} {value.todo[lang]}</span>}

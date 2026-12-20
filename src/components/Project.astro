@@ -1,0 +1,30 @@
+---
+import { ui, type Lang, type Project } from '../content/site.ts';
+import Todo from './Todo.astro';
+interface Props { project: Project; lang: Lang }
+const { project, lang } = Astro.props;
+const facts = [
+  [ui.problem, project.problem],
+  [ui.solution, project.solution],
+  [ui.result, project.result],
+  [ui.builtWith, { en: project.tech.join(', '), pl: project.tech.join(', ') }],
+] as const;
+---
+<article class="project" id={project.id} aria-labelledby={`${project.id}-title`}>
+  <div class="project-copy">
+    <header>
+      <h3 class="project-title" id={`${project.id}-title`}>{project.title[lang]}</h3>
+      <p class="project-kind">{project.kind[lang]}</p>
+    </header>
+    <p class="project-summary">{project.summary[lang]}</p>
+    <dl class="project-facts">
+      {facts.map(([name, text]) => <div><dt>{name[lang]}</dt><dd>{text[lang]}</dd></div>)}
+    </dl>
+    <p class="project-links">{project.links.map(({ label, href }) => <a href={href}>{label[lang]}</a>)}</p>
+    <Todo value={project.missing} lang={lang} />
+  </div>
+  <div>
+    <div class="demo"><slot /></div>
+    <p class="demo-note"><strong>{project.note.label[lang]}</strong><span>{project.note.text[lang]}</span></p>
+  </div>
+</article>

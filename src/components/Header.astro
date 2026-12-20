@@ -1,0 +1,19 @@
+---
+import { ui, type Lang } from '../content/site.ts';
+const { lang } = Astro.props as { lang: Lang };
+const other = lang === 'en' ? { href: '/pl/', code: 'pl' } : { href: '/', code: 'en' };
+---
+<header class="site-header">
+  <nav class="site-nav" aria-label={lang === 'pl' ? 'Główne menu' : 'Main menu'}>
+    <a href="#projects">{ui.nav.projects[lang]}</a>
+    <a href="#experience">{ui.nav.experience[lang]}</a>
+    <a href="#skills" class="nav-optional">{ui.nav.skills[lang]}</a>
+    <a href="#contact">{ui.nav.contact[lang]}</a>
+  </nav>
+  <div class="site-tools">
+    <a href={other.href} hreflang={other.code} lang={other.code}>{ui.otherLanguage[lang]}</a>
+    <button type="button" class="theme-button" data-theme-button aria-label={ui.theme[lang]} title={ui.theme[lang]}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>
+    </button>
+  </div>
+</header>

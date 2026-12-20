@@ -1,0 +1,253 @@
+{
+ "machine": "Apple M1",
+ "library": "liboqs 0.15.0",
+ "results": [
+  {
+   "kind": "kem",
+   "name": "ML-KEM-512",
+   "pq": true,
+   "runs": 200,
+   "ms": [
+    0.0153,
+    0.0175,
+    0.0197
+   ],
+   "publicKey": 800,
+   "payload": 768
+  },
+  {
+   "kind": "kem",
+   "name": "ML-KEM-768",
+   "pq": true,
+   "runs": 200,
+   "ms": [
+    0.0218,
+    0.0238,
+    0.027
+   ],
+   "publicKey": 1184,
+   "payload": 1088
+  },
+  {
+   "kind": "kem",
+   "name": "ML-KEM-1024",
+   "pq": true,
+   "runs": 200,
+   "ms": [
+    0.0278,
+    0.0305,
+    0.0343
+   ],
+   "publicKey": 1568,
+   "payload": 1568
+  },
+  {
+   "kind": "kem",
+   "name": "BIKE-L1",
+   "pq": true,
+   "runs": 200,
+   "ms": [
+    8.5683,
+    0.45,
+    7.5397
+   ],
+   "publicKey": 1541,
+   "payload": 1573
+  },
+  {
+   "kind": "kem",
+   "name": "FrodoKEM-640",
+   "pq": true,
+   "runs": 200,
+   "ms": [
+    0.2844,
+    0.5142,
+    0.5167
+   ],
+   "publicKey": 9616,
+   "payload": 9720
+  },
+  {
+   "kind": "kem",
+   "name": "FrodoKEM-976",
+   "pq": true,
+   "runs": 200,
+   "ms": [
+    0.5439,
+    1.0235,
+    0.998
+   ],
+   "publicKey": 15632,
+   "payload": 15744
+  },
+  {
+   "kind": "kem",
+   "name": "RSA-2048",
+   "pq": false,
+   "runs": 40,
+   "ms": [
+    76.937,
+    0.0743,
+    2.2288
+   ],
+   "publicKey": 294,
+   "payload": 256
+  },
+  {
+   "kind": "kem",
+   "name": "RSA-3072",
+   "pq": false,
+   "runs": 25,
+   "ms": [
+    241.7051,
+    0.1448,
+    4.9566
+   ],
+   "publicKey": 422,
+   "payload": 384
+  },
+  {
+   "kind": "kem",
+   "name": "RSA-4096",
+   "pq": false,
+   "runs": 12,
+   "ms": [
+    462.4401,
+    0.2326,
+    9.1547
+   ],
+   "publicKey": 550,
+   "payload": 512
+  },
+  {
+   "kind": "sig",
+   "name": "ML-DSA-44",
+   "pq": true,
+   "runs": 200,
+   "ms": [
+    0.0598,
+    0.2033,
+    0.0671
+   ],
+   "publicKey": 1312,
+   "payload": 2420
+  },
+  {
+   "kind": "sig",
+   "name": "ML-DSA-65",
+   "pq": true,
+   "runs": 200,
+   "ms": [
+    0.1186,
+    0.3543,
+    0.1155
+   ],
+   "publicKey": 1952,
+   "payload": 3309
+  },
+  {
+   "kind": "sig",
+   "name": "ML-DSA-87",
+   "pq": true,
+   "runs": 200,
+   "ms": [
+    0.1633,
+    0.422,
+    0.1725
+   ],
+   "publicKey": 2592,
+   "payload": 4627
+  },
+  {
+   "kind": "sig",
+   "name": "Falcon-512",
+   "pq": true,
+   "runs": 200,
+   "ms": [
+    5.0362,
+    0.1714,
+    0.0327
+   ],
+   "publicKey": 897,
+   "payload": 655
+  },
+  {
+   "kind": "sig",
+   "name": "Falcon-1024",
+   "pq": true,
+   "runs": 200,
+   "ms": [
+    15.7962,
+    0.3361,
+    0.0611
+   ],
+   "publicKey": 1793,
+   "payload": 1271
+  },
+  {
+   "kind": "sig",
+   "name": "SPHINCS+ 128f",
+   "pq": true,
+   "runs": 20,
+   "ms": [
+    0.6682,
+    15.5583,
+    0.927
+   ],
+   "publicKey": 32,
+   "payload": 17088
+  },
+  {
+   "kind": "sig",
+   "name": "SPHINCS+ 128s",
+   "pq": true,
+   "runs": 20,
+   "ms": [
+    43.1286,
+    328.2433,
+    0.3432
+   ],
+   "publicKey": 32,
+   "payload": 7856
+  },
+  {
+   "kind": "sig",
+   "name": "ECDSA P-256",
+   "pq": false,
+   "runs": 200,
+   "ms": [
+    0.0177,
+    0.045,
+    0.0796
+   ],
+   "publicKey": 91,
+   "payload": 71
+  },
+  {
+   "kind": "sig",
+   "name": "ECDSA P-384",
+   "pq": false,
+   "runs": 200,
+   "ms": [
+    0.4909,
+    0.7396,
+    1.5858
+   ],
+   "publicKey": 120,
+   "payload": 103
+  },
+  {
+   "kind": "sig",
+   "name": "ECDSA P-521",
+   "pq": false,
+   "runs": 200,
+   "ms": [
+    0.3358,
+    0.5678,
+    1.0616
+   ],
+   "publicKey": 158,
+   "payload": 139
+  }
+ ]
+}
