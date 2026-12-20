@@ -10,7 +10,8 @@ from PIL import Image
 from scipy.io import wavfile
 from scipy.signal import stft
 
-CLIPS = {"a": "00_00412_-0.7dB", "b": "15_00300_-1.2dB", "c": "16_00255_3.0dB", "d": "08_00395_6.9dB"}
+# "a" opens the page. The rest are, for each of the four test speakers, the example with the highest DNSMOS after cleaning.
+CLIPS = {"a": "01_00313_12.2dB", "b": "02_00551_14.4dB", "c": "04_00212_14.3dB", "d": "11_00440_8.1dB", "e": "09_00220_6.0dB"}
 repo, out = Path(sys.argv[1]), Path(sys.argv[2])
 WIDTH, HEIGHT = 1400, 200
 
@@ -21,11 +22,17 @@ def mel_bank(n_fft_bins, rate):
     bank = np.array([np.interp(freqs, [lo, mid, hi], [0, 1, 0]) for lo, mid, hi in zip(edges, edges[1:], edges[2:])])
     return bank / np.maximum(bank.sum(1, keepdims=True), 1e-9)
 
+def load(path):
+    rate, x = wavfile.read(path)
+    return rate, x.astype(np.float64) / (32768 if x.dtype == np.int16 else 1)
+
 for key, folder in CLIPS.items():
-    for kind in ("noisy", "enhanced", "clean"):
+    # One gain per recording, the same for all its versions: clips become equally loud, the comparison stays fair.
+    versions = [load(repo / "examples" / "test" / folder / f"{kind}.wav")[1] for kind in ("noisy", "enhanced", "clean")]
+    gain = min(0.06 / np.sqrt((versions[0] ** 2).mean()), 0.89 / max(np.abs(x).max() for x in versions))
+    for kind in ("noisy", "enhanced", "clean")[: 2 if key == "a" else 3]:  # the opening has no original to compare
         source = repo / "examples" / "test" / folder / f"{kind}.wav"
-        rate, x = wavfile.read(source)
-        x = x.astype(np.float64) / (32768 if x.dtype == np.int16 else 1)
+        rate, x = load(source)
         hop = max(1, len(x) // WIDTH)
         _, _, z = stft(x, rate, nperseg=1024, noverlap=1024 - hop, nfft=2048)
         power = mel_bank(z.shape[0], rate) @ (np.abs(z[:, :WIDTH]) ** 2)
@@ -35,5 +42,5 @@ for key, folder in CLIPS.items():
         alpha = (np.round(alpha[::-1] * 31) / 31 * 255).astype(np.uint8)
         rgba = np.zeros((*alpha.shape, 4), np.uint8); rgba[..., 3] = alpha
         Image.fromarray(rgba).save(out / "spectrograms" / f"{key}-{kind}.webp", quality=1, alpha_quality=45, method=6)
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", source, "-ac", "1", "-b:a", "64k", out / "audio" / f"{key}-{kind}.mp3"], check=True)
-        print(key, kind, rate, round(len(x) / rate, 2), "rms", round(float(np.sqrt((x ** 2).mean())), 4))
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", source, "-ac", "1", "-af", f"volume={gain:.4f}", "-b:a", "64k", out / "audio" / f"{key}-{kind}.mp3"], check=True)
+        print(key, kind, rate, round(len(x) / rate, 2), "gain", round(gain, 2), "rms", round(float(np.sqrt((x ** 2).mean()) * gain), 4))

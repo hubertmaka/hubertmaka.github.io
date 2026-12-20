@@ -1,0 +1,11 @@
+---
+interface Props { title: string; tag?: string }
+const { title, tag } = Astro.props;
+---
+<div class="window">
+  <div class="window-bar">
+    <i style="--dot:#ff6058"></i><i style="--dot:#ffbd2e"></i><i style="--dot:#28c840"></i>
+    <span class="tag">{title}</span>{tag && <span class="tag">{tag}</span>}
+  </div>
+  <slot />
+</div>

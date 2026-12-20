@@ -3,6 +3,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import * as content from '../src/content/site.ts';
 import gestures from '../src/data/gestures.json' with { type: 'json' };
+import models from '../src/data/models.json' with { type: 'json' };
 import pq from '../src/data/pq.json' with { type: 'json' };
 
 test('every text has both languages', () => {
@@ -28,6 +29,37 @@ test('numbers quoted in the post-quantum text match the measurements', () => {
   assert.ok(text.includes((kem.publicKey + kem.payload).toLocaleString('en-GB')) && text.includes(String(rsa.publicKey + rsa.payload)));
 });
 
+test('numbers quoted in the thesis text match the results of the models', () => {
+  const find = (name: string) => models.models.find((model) => model.name === name)!;
+  const [input, mine, best] = [find('X_noisy'), find('MelReGAN'), find('SGMSE+')];
+  const { en, pl } = content.projects.find(({ id }) => id === 'speech-enhancement')!.result;
+  for (const value of [input.paired.dnsmos.toFixed(2), mine.paired.dnsmos.toFixed(2), mine.dnsmos[0]!.toFixed(2), best.dnsmos[0]!.toFixed(2), mine.size!.toFixed(1), best.size!.toFixed(1)]) {
+    assert.ok(en.includes(value), `${value} is not in the English text`);
+    assert.ok(pl.includes(value.replace('.', ',')), `${value} is not in the Polish text`);
+  }
+  assert.ok(en.includes(String(models.files.input)) && pl.includes(String(models.files.input)));
+  const order = (value: (model: (typeof models.models)[number]) => number) => models.models.filter(({ name }) => name !== 'X_noisy').sort((a, b) => value(a) - value(b)).map(({ name }) => name);
+  assert.deepEqual(order((model) => -model.dnsmos[0]!).slice(0, 2), ['SGMSE+', 'MelReGAN']);
+  assert.deepEqual(order((model) => model.wer[0]!).slice(0, 3), ['Conv-TasNet', 'CleanUNet', 'MelReGAN']);
+});
+
+test('all eight models have every measure', () => {
+  assert.equal(models.models.length, 9);
+  assert.deepEqual(models.files, { test: 597, input: 290, transcripts: 458, blind: 743 });
+  for (const model of models.models) {
+    for (const measure of ['dnsmos', 'squim', 'wer'] as const) assert.equal(model[measure].length, models.gaps.length, `${model.name} ${measure}`);
+    for (const score of [...model.dnsmos, ...model.squim, model.blind.dnsmos, model.blind.squim]) assert.ok(score > 1 && score < 5, `${model.name} ${score}`);
+    for (const share of model.wer) assert.ok(share > 0 && share < 1, `${model.name} ${share}`);
+    assert.equal(model.size === null, model.name === 'X_noisy');
+  }
+});
+
+test('every recording has its sound and its picture', () => {
+  for (const clip of ['a', 'b', 'c', 'd', 'e']) for (const version of clip === 'a' ? ['noisy', 'enhanced'] : ['noisy', 'enhanced', 'clean']) {
+    for (const file of [`audio/${clip}-${version}.mp3`, `spectrograms/${clip}-${version}.webp`]) assert.ok(existsSync(new URL(`../public/${file}`, import.meta.url)), `${file} does not exist`);
+  }
+});
+
 test('the confusion matrix is complete', () => {
   assert.equal(gestures.labels.length, 27);
   for (const row of gestures.matrix) {
@@ -43,6 +75,6 @@ test('the built pages show no gaps and no dead local links', { skip: !built.ever
     const html = readFileSync(page, 'utf8');
     for (const marker of Object.values(content.ui.toFill)) assert.ok(!html.includes(marker), `${page.pathname} shows a placeholder`);
     for (const [, id] of html.matchAll(/href="#([^"]+)"/g)) assert.ok(html.includes(`id="${id}"`), `#${id} does not exist`);
-    for (const [, file] of html.matchAll(/(?:src|href)="(\/[^"#?]*\.\w+)"/g)) assert.ok(existsSync(new URL(`../dist${file}`, import.meta.url)), `${file} does not exist`);
+    for (const [, file] of html.matchAll(/(?:(?:src|href)="|url\()(\/[^"#?)]*\.\w+)["')]/g)) assert.ok(existsSync(new URL(`../dist${file}`, import.meta.url)), `${file} does not exist`);
   }
 });

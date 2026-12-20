@@ -28,12 +28,14 @@ export const ui = {
   skip: { en: 'Skip to content', pl: 'Przejdź do treści' },
   nav: {
     projects: { en: 'Projects', pl: 'Projekty' },
+    models: { en: 'Models', pl: 'Modele' },
     experience: { en: 'Experience', pl: 'Doświadczenie' },
     skills: { en: 'Skills', pl: 'Umiejętności' },
     contact: { en: 'Contact', pl: 'Kontakt' },
   },
   otherLanguage: { en: 'Polski', pl: 'English' },
-  theme: { en: 'Switch between light and dark', pl: 'Przełącz jasny i ciemny wygląd' },
+  toTop: { en: 'Hubert Mąka, back to the top', pl: 'Hubert Mąka, na początek strony' },
+  seeProjects: { en: 'See the projects', pl: 'Zobacz projekty' },
   problem: { en: 'Problem', pl: 'Problem' },
   solution: { en: 'Solution', pl: 'Rozwiązanie' },
   result: { en: 'Result', pl: 'Wynik' },
@@ -50,6 +52,8 @@ export const hero = {
     en: 'Software engineer in Kraków with a master’s degree in cybersecurity from AGH University of Krakow.',
     pl: 'Programista z Krakowa, magister inżynier cyberbezpieczeństwa po AGH.',
   },
+  recording: { en: 'Recording from my master’s thesis', pl: 'Nagranie z mojej pracy magisterskiej' },
+  recordingLevel: { en: 'SNR\u00a012.2\u00a0dB', pl: 'SNR\u00a012,2\u00a0dB' },
 };
 
 export interface Project {
@@ -89,8 +93,8 @@ export const projects: Project[] = [
       pl: 'Zaprojektowałem MelReGAN, czyli sieć GAN, która rysuje czysty spektrogram od nowa. Gotowy wokoder HiFi-GAN zamienia go z powrotem w dźwięk. Wytrenowałem model na EARS-WHAM! i porównałem z siedmioma opublikowanymi.',
     },
     result: {
-      en: 'Estimated quality (DNSMOS) rises from 2.65 to 3.75. The highest score in the comparison, 3.84, belongs to SGMSE+, which needs 65.6 million parameters. Mine uses 25.2 million.',
-      pl: 'Szacowana jakość (DNSMOS) rośnie z 2,65 do 3,75. Najwyższą ocenę w porównaniu, 3,84, ma SGMSE+, który potrzebuje 65,6 mln parametrów. Mój używa 25,2 mln.',
+      en: 'On the same 290 recordings, estimated quality (DNSMOS) rises from 2.65 to 3.77. Over the whole test set mine scores 3.75, second to SGMSE+ with 3.84. That one needs 65.6 million parameters, mine 25.2 million. In misheard words it comes third, behind Conv-TasNet and CleanUNet.',
+      pl: 'Na tych samych 290 nagraniach szacowana jakość (DNSMOS) rośnie z 2,65 do 3,77. Na całym zbiorze testowym mój model ma 3,75 i ustępuje tylko SGMSE+ z wynikiem 3,84. Tamten potrzebuje 65,6 mln parametrów, mój 25,2 mln. Pod względem błędnych słów jest trzeci, za Conv-TasNet i CleanUNet.',
     },
     tech: ['Python', 'PyTorch Lightning', 'SpeechBrain', 'GAN', 'HiFi-GAN'],
     links: [
@@ -100,8 +104,8 @@ export const projects: Project[] = [
     note: {
       label: { en: 'Recorded results.', pl: 'Nagrane wyniki.' },
       text: {
-        en: 'Real model output for four recordings from the test set. Speech comes from the EARS dataset and noise from WHAM!, both under non-commercial Creative Commons licences.',
-        pl: 'Prawdziwe wyniki modelu dla czterech nagrań ze zbioru testowego. Mowa pochodzi ze zbioru EARS, a hałas z WHAM!, oba na niekomercyjnych licencjach Creative Commons.',
+        en: 'Real model output. For each of the four test speakers you hear the best-scoring recording (DNSMOS) of the 20 published examples, so this shows the model at its best. Speech comes from the EARS dataset and noise from WHAM!, both under non-commercial Creative Commons licences.',
+        pl: 'Prawdziwe wyniki modelu. Dla każdego z czterech mówców testowych słychać najlepiej ocenione nagranie (DNSMOS) z 20 opublikowanych przykładów, czyli model od najlepszej strony. Mowa pochodzi ze zbioru EARS, a hałas z WHAM!, oba na niekomercyjnych licencjach Creative Commons.',
       },
     },
   },
@@ -345,8 +349,8 @@ export const about = {
 export const contact = {
   title: { en: 'Write to me', pl: 'Napisz do mnie' },
   footer: {
-    en: 'The speech comes from the EARS dataset and the noise from WHAM!. I mixed them, ran them through the model and converted them to MP3. This site sets no cookies and collects no data.',
-    pl: 'Mowa pochodzi ze zbioru EARS, a hałas z WHAM!. Nagrania zmiksowałem, przepuściłem przez model i zapisałem jako MP3. Strona nie używa ciasteczek i nie zbiera danych.',
+    en: 'The speech comes from the EARS dataset and the noise from WHAM!. I mixed them, ran them through the model, evened out the volume and converted them to MP3. This site sets no cookies and collects no data.',
+    pl: 'Mowa pochodzi ze zbioru EARS, a hałas z WHAM!. Nagrania zmiksowałem, przepuściłem przez model, wyrównałem ich głośność i zapisałem jako MP3. Strona nie używa ciasteczek i nie zbiera danych.',
   },
   credits: [
     { label: 'EARS', href: 'https://github.com/facebookresearch/ears_dataset' },
@@ -358,6 +362,14 @@ export const contact = {
 export const more = {
   title: { en: 'More projects', pl: 'Więcej projektów' },
   intro: { en: 'Smaller and earlier work. Pick a technology to narrow the list.', pl: 'Mniejsze i wcześniejsze prace. Wybierz technologię, żeby zawęzić listę.' },
+};
+
+export const comparison = {
+  title: { en: 'All models compared in the thesis', pl: 'Wszystkie modele porównane w pracy' },
+  intro: {
+    en: 'I ran MelReGAN and seven published models on the same recordings. Change the measure, or cut holes in the sound, and watch the order change.',
+    pl: 'Przepuściłem te same nagrania przez MelReGAN i siedem opublikowanych modeli. Zmień miarę albo wytnij dziury w dźwięku i zobacz, jak zmienia się kolejność.',
+  },
 };
 
 export const projectsIntro = {
