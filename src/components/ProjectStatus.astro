@@ -1,0 +1,21 @@
+---
+import { ui, type Lang, type Project } from '../content/site.ts';
+import Drawing from './Drawing.astro';
+import Panel from './Panel.astro';
+interface Props { id: string; status: NonNullable<Project['status']>; lang: Lang }
+const { id, status, lang } = Astro.props;
+const lists = [[ui.worksNow, status.now, 'done'], [ui.comesNext, status.next, 'planned']] as const;
+---
+<Panel label={status.label[lang]}>
+  <div class="progress">
+    <Drawing id={id} />
+    <div class="progress-lists">
+      {lists.map(([title, items, kind]) => (
+        <div>
+          <h4 class="demo-heading">{title[lang]}</h4>
+          <ul class={`steps steps-${kind}`}>{items.map((item) => <li>{item[lang]}</li>)}</ul>
+        </div>
+      ))}
+    </div>
+  </div>
+</Panel>

@@ -22,8 +22,8 @@ export const person = {
 export const ui = {
   title: { en: 'Hubert Mąka, software engineer in Kraków', pl: 'Hubert Mąka, programista z Krakowa' },
   description: {
-    en: 'Backend systems and AI applications in Java and Python. Six projects with demos you can try in the browser.',
-    pl: 'Systemy backendowe i aplikacje AI w Javie i Pythonie. Sześć projektów z demami do wypróbowania w przeglądarce.',
+    en: 'Software engineer in Kraków: AI agents, knowledge bases and backend services in Python and Java. Projects with demos you can try in the browser.',
+    pl: 'Programista z Krakowa: agenci AI, bazy wiedzy i usługi backendowe w Pythonie i Javie. Projekty z demami do wypróbowania w przeglądarce.',
   },
   skip: { en: 'Skip to content', pl: 'Przejdź do treści' },
   nav: {
@@ -40,17 +40,20 @@ export const ui = {
   solution: { en: 'Solution', pl: 'Rozwiązanie' },
   result: { en: 'Result', pl: 'Wynik' },
   builtWith: { en: 'Built with', pl: 'Technologie' },
+  worksNow: { en: 'Works now', pl: 'Już działa' },
+  comesNext: { en: 'Next', pl: 'Co dalej' },
+  darkTheme: { en: 'Dark theme', pl: 'Ciemny motyw' },
   toFill: { en: 'To fill in:', pl: 'Do uzupełnienia:' },
 } satisfies Record<string, Text | Record<string, Text>>;
 
 export const hero = {
   lead: {
-    en: 'I build backend systems and AI applications in Java and Python, and run them on Kubernetes in Azure.',
-    pl: 'Buduję systemy backendowe i aplikacje AI w Javie i Pythonie, a uruchamiam je na Kubernetesie w Azure.',
+    en: 'I build AI agents, knowledge bases and the backend services behind them, in Python and Java on Azure.',
+    pl: 'Tworzę agentów AI, bazy wiedzy i usługi backendowe, na których działają. W Pythonie i Javie, na Azure.',
   },
   side: {
-    en: 'Software engineer in Kraków with a master’s degree in cybersecurity from AGH University of Krakow.',
-    pl: 'Programista z Krakowa, magister inżynier cyberbezpieczeństwa po AGH.',
+    en: 'Software Engineer at Motorola Solutions in Kraków, with a master’s degree in cybersecurity from AGH University of Krakow.',
+    pl: 'Software Engineer w Motorola Solutions w Krakowie, magister inżynier cyberbezpieczeństwa po AGH.',
   },
   recording: { en: 'Recording from my master’s thesis', pl: 'Nagranie z mojej pracy magisterskiej' },
   recordingLevel: { en: 'SNR\u00a012.2\u00a0dB', pl: 'SNR\u00a012,2\u00a0dB' },
@@ -68,8 +71,9 @@ export interface Project {
   tech: string[];
   links: { label: Text; href: string }[];
   /** Says what in the demo is live and what is not. */
-  note: { label: Text; text: Text };
-  missing?: Todo;
+  note?: { label: Text; text: Text };
+  /** For work in progress, shown in place of a demo. */
+  status?: { label: Text; now: Text[]; next: Text[] };
 }
 
 const code: Text = { en: 'Code on GitHub', pl: 'Kod na GitHubie' };
@@ -104,15 +108,15 @@ export const projects: Project[] = [
     note: {
       label: { en: 'Recorded results.', pl: 'Nagrane wyniki.' },
       text: {
-        en: 'Real model output. For each of the four test speakers you hear the best-scoring recording (DNSMOS) of the 20 published examples, so this shows the model at its best. Speech comes from the EARS dataset and noise from WHAM!, both under non-commercial Creative Commons licences.',
-        pl: 'Prawdziwe wyniki modelu. Dla każdego z czterech mówców testowych słychać najlepiej ocenione nagranie (DNSMOS) z 20 opublikowanych przykładów, czyli model od najlepszej strony. Mowa pochodzi ze zbioru EARS, a hałas z WHAM!, oba na niekomercyjnych licencjach Creative Commons.',
+        en: 'Real model output. All recordings come from the 20 published examples. From 6 dB up you hear the best-scoring one (DNSMOS) of each of the four test speakers. The two noisier ones were picked because most words stay clear after cleaning; in other recordings this noisy, more words are often lost. So this shows the model at its best. Speech comes from the EARS dataset and noise from WHAM!, both under non-commercial Creative Commons licences.',
+        pl: 'Prawdziwe wyniki modelu. Wszystkie nagrania pochodzą z 20 opublikowanych przykładów. Od 6 dB w górę słychać najlepiej ocenione nagranie (DNSMOS) każdego z czterech mówców testowych. Dwa bardziej zaszumione wybrałem dlatego, że po oczyszczeniu większość słów pozostaje wyraźna; w innych tak zaszumionych nagraniach często ginie ich więcej. To więc model od najlepszej strony. Mowa pochodzi ze zbioru EARS, a hałas z WHAM!, oba na niekomercyjnych licencjach Creative Commons.',
       },
     },
   },
   {
     id: 'culinary-agent',
     title: { en: 'Culinary agent', pl: 'Agent kulinarny' },
-    kind: { en: 'Own project, 2026', pl: 'Projekt własny, 2026' },
+    kind: { en: 'Own project, in progress since 2026', pl: 'Projekt własny, w trakcie od 2026' },
     short: { en: 'Java, Spring AI, Gemini', pl: 'Java, Spring AI, Gemini' },
     summary: {
       en: 'An AI service that reads a recipe from a link, a photo or plain text, then talks you through cooking it.',
@@ -132,14 +136,17 @@ export const projects: Project[] = [
     },
     tech: ['Java', 'Spring Boot', 'Spring AI', 'Gemini', 'ElevenLabs', 'Server-sent events', 'Docker'],
     links: [{ label: code, href: 'https://github.com/hubertmaka/culinary-agent' }],
-    note: {
-      label: { en: 'Sample data.', pl: 'Przykładowe dane.' },
-      text: {
-        en: 'The live service needs paid API keys, so this demo shows an example I wrote in the shape of its real response. Your browser does the speaking.',
-        pl: 'Działająca usługa wymaga płatnych kluczy API, więc demo pokazuje przygotowany przykład w formacie jej prawdziwej odpowiedzi. Czyta go Twoja przeglądarka.',
-      },
+    status: {
+      label: { en: 'In progress', pl: 'W trakcie' },
+      now: [
+        { en: 'Reading a recipe from a link, a photo or plain text into one fixed structure', pl: 'Odczytywanie przepisu z linku, zdjęcia albo tekstu do jednej stałej struktury' },
+        { en: 'A cooking assistant that answers questions out loud, streamed as it speaks', pl: 'Asystent gotowania, który odpowiada na pytania głosem, strumieniowanym na bieżąco' },
+      ],
+      next: [
+        { en: 'The rest of the API', pl: 'Pozostała część API' },
+        { en: 'An app for the web and for phones', pl: 'Aplikacja webowa i mobilna' },
+      ],
     },
-    missing: todo('30-second screen recording of the real service', '30-sekundowe nagranie działającej usługi'),
   },
   {
     id: 'post-quantum',
@@ -171,38 +178,6 @@ export const projects: Project[] = [
         pl: 'Wykres pokazuje mediany zmierzone kodem tego projektu na Apple M1 z liboqs 0.15.0. Krzywe eliptyczne są tylko wśród podpisów. Wymiana kluczy pod nim naprawdę działa w Twojej przeglądarce.',
       },
     },
-  },
-  {
-    id: 'digital-notary',
-    title: { en: 'Digital notary', pl: 'Cyfrowy notariusz' },
-    kind: { en: 'Own project, 2026', pl: 'Projekt własny, 2026' },
-    short: { en: 'Solidity, React, IPFS', pl: 'Solidity, React, IPFS' },
-    summary: {
-      en: 'A blockchain register that shows whether a land registry document is still the original.',
-      pl: 'Rejestr w blockchainie, który pokazuje, czy dokument z księgi wieczystej to wciąż oryginał.',
-    },
-    problem: {
-      en: 'A scanned deed can be edited, and the copy you receive looks just as convincing.',
-      pl: 'Skan aktu da się przerobić, a otrzymana kopia wygląda równie wiarygodnie.',
-    },
-    solution: {
-      en: 'The browser computes a SHA-256 fingerprint of the file. A Solidity contract stores it with the registry number, the notary’s address and the time. The contract lets only approved notaries register or revoke documents.',
-      pl: 'Przeglądarka liczy odcisk SHA-256 pliku. Kontrakt w Solidity zapisuje go razem z numerem księgi, adresem notariusza i czasem. Rejestrować i unieważniać dokumenty mogą tylko zatwierdzeni notariusze.',
-    },
-    result: {
-      en: 'Anyone can check a file, no role needed, and changing one character is enough to fail. Ten contract tests cover roles, registration, revocation and handing over the admin role.',
-      pl: 'Plik może sprawdzić każdy, bez żadnej roli, a zmiana jednego znaku wystarczy, żeby nie przeszedł. Dziesięć testów kontraktu obejmuje role, rejestrację, unieważnianie i przekazanie roli administratora.',
-    },
-    tech: ['Solidity', 'Hardhat', 'ethers', 'React', 'Vite', 'IPFS'],
-    links: [{ label: code, href: 'https://github.com/hubertmaka/digital-notary' }],
-    note: {
-      label: { en: 'Simulated register.', pl: 'Symulowany rejestr.' },
-      text: {
-        en: 'The SHA-256 fingerprint is real. The register lives only in this tab: nothing is sent or written to a blockchain.',
-        pl: 'Odcisk SHA-256 jest prawdziwy. Rejestr istnieje tylko w tej karcie: nic nie jest wysyłane ani zapisywane w blockchainie.',
-      },
-    },
-    missing: todo('address of the contract on the Sepolia test network', 'adres kontraktu w sieci testowej Sepolia'),
   },
   {
     id: 'phishing',
@@ -238,7 +213,7 @@ export const projects: Project[] = [
   {
     id: 'gestures',
     title: { en: 'Gesture recognition', pl: 'Rozpoznawanie gestów' },
-    kind: { en: 'Engineering thesis, 2024', pl: 'Praca inżynierska, 2024' },
+    kind: { en: 'Engineering thesis, 2024–2025', pl: 'Praca inżynierska, 2024–2025' },
     short: { en: 'Python, TensorFlow, video', pl: 'Python, TensorFlow, wideo' },
     summary: {
       en: 'Two neural networks that recognise 27 hand gestures in short videos.',
@@ -249,29 +224,29 @@ export const projects: Project[] = [
       pl: 'Gest to ruch. Z jednej klatki nie wynika, czy dłoń przesuwa się w lewo, czy w prawo.',
     },
     solution: {
-      en: 'I compared two designs on the Jester dataset: a 3D convolutional network with an LSTM, which sees the clip as one block, and MobileNetV3 with an LSTM, which reads it frame by frame.',
-      pl: 'Porównałem dwa podejścia na zbiorze Jester: trójwymiarową sieć splotową z LSTM, która widzi nagranie jako jeden blok, i MobileNetV3 z LSTM, która czyta je klatka po klatce.',
+      en: 'I trained two designs on Jester, a set of 148,092 clips recorded by 1,376 people. A 3D convolutional network with an LSTM sees the clip as one block. MobileNetV3 with an LSTM reads it frame by frame.',
+      pl: 'Wytrenowałem dwie sieci na zbiorze Jester, czyli 148 092 nagraniach od 1376 osób. Trójwymiarowa sieć splotowa z LSTM widzi nagranie jako jeden blok. MobileNetV3 z LSTM czyta je klatka po klatce.',
     },
     result: {
-      en: 'The 3D network reached about 89% accuracy on validation data, MobileNetV3 about 80%. Turning a hand clockwise or counterclockwise stayed the hardest pair.',
-      pl: 'Sieć 3D osiągnęła około 89% skuteczności na danych walidacyjnych, MobileNetV3 około 80%. Najtrudniejszą parą pozostał obrót dłoni w prawo i w lewo.',
+      en: 'On the Jester test set the 3D network is right in 89.2% of clips and MobileNetV3 in 79.8%. On clips I recorded myself, it is 81.1% and 75.6%. MobileNetV3 makes up for it in speed: about 0.2 s per clip on a laptop processor instead of 1.5 s, enough for a live webcam app without a graphics card. The thesis received a distinction in the institute’s 2025 competition.',
+      pl: 'Na zbiorze testowym Jester sieć 3D trafia w 89,2% nagrań, a MobileNetV3 w 79,8%. Na nagraniach, które zrobiłem sam, jest to 81,1% i 75,6%. MobileNetV3 nadrabia szybkością: około 0,2 s na nagranie na procesorze laptopa zamiast 1,5 s, co wystarcza aplikacji z kamerą na żywo bez karty graficznej. Praca została wyróżniona w konkursie instytutu w 2025 roku.',
     },
     tech: ['Python', 'TensorFlow', 'Keras', 'OpenCV', 'pandas'],
     links: [{ label: code, href: 'https://github.com/hubertmaka/gesture-recognition' }],
     note: {
       label: { en: 'Recorded results.', pl: 'Nagrane wyniki.' },
       text: {
-        en: 'Answers of the 3D network on the test set. The trained weights are not published, so there is no camera demo here.',
-        pl: 'Odpowiedzi sieci 3D na zbiorze testowym. Wagi modelu nie są opublikowane, więc nie ma tu dema z kamerą.',
+        en: 'Frames of my webcam app and results come from the thesis, the answers of the 3D network from the Jester test set. The trained weights are not published, so the app does not run on your camera here.',
+        pl: 'Klatki z mojej aplikacji z kamerą i wyniki pochodzą z pracy, a odpowiedzi sieci 3D ze zbioru testowego Jester. Wagi modelu nie są opublikowane, więc aplikacja nie działa tu na Twojej kamerze.',
       },
     },
-    missing: todo('20-second recording of the webcam app', '20-sekundowe nagranie aplikacji z kamerą'),
   },
 ];
 
 export interface SmallProject { name: Text; href: string; text: Text; tech: string[]; team?: boolean }
 
 export const smallProjects: SmallProject[] = [
+  { name: { en: 'Digital notary', pl: 'Cyfrowy notariusz' }, href: 'https://github.com/hubertmaka/digital-notary', tech: ['Solidity', 'React'], text: { en: 'A blockchain register that shows whether a land registry document is still the original. Only approved notaries can add or revoke entries.', pl: 'Rejestr w blockchainie, który pokazuje, czy dokument z księgi wieczystej to wciąż oryginał. Wpisy dodają i unieważniają tylko zatwierdzeni notariusze.' } },
   { name: { en: 'Never debug on prod', pl: 'Never debug on prod' }, href: 'https://github.com/hubertmaka/never-debug-on-prod-ctf', tech: ['Python', 'Azure'], text: { en: 'Capture-the-flag task: a deliberately vulnerable web app, deployed to Azure with GitHub Actions.', pl: 'Zadanie CTF: celowo podatna aplikacja webowa, wdrażana na Azure przez GitHub Actions.' } },
   { name: { en: 'DNS attacks and DNSSEC', pl: 'Ataki na DNS i DNSSEC' }, href: 'https://github.com/hubertmaka/dns-secure', tech: ['Python', 'Docker'], text: { en: 'A lab that spoofs DNS answers, poisons a cache, and then stops both with DNSSEC.', pl: 'Laboratorium, które podrabia odpowiedzi DNS, zatruwa pamięć podręczną, a potem blokuje to przez DNSSEC.' } },
   { name: { en: 'Docker escape', pl: 'Ucieczka z Dockera' }, href: 'https://github.com/hubertmaka/Docker-Escape', tech: ['Docker', 'Python'], team: true, text: { en: 'From a hole in a web app to the host: how a container can be escaped, and how to prevent it.', pl: 'Od dziury w aplikacji webowej do hosta: jak można uciec z kontenera i jak temu zapobiec.' } },
@@ -289,13 +264,17 @@ export const work = {
   title: { en: 'Experience', pl: 'Doświadczenie' },
   jobs: [
     {
-      role: { en: 'Software engineer', pl: 'Programista' },
-      company: todo('company', 'firma'),
-      dates: todo('from – to', 'od – do'),
+      role: { en: 'Software Engineer', pl: 'Software Engineer' },
+      company: { en: 'Motorola Solutions, Kraków', pl: 'Motorola Solutions, Kraków' },
+      dates: { en: 'August 2024 – now', pl: 'sierpień 2024 – obecnie' },
       points: [
-        { en: 'Backend services and AI applications in Java and Python.', pl: 'Usługi backendowe i aplikacje AI w Javie i Pythonie.' },
+        { en: 'I build and maintain more than a dozen internal services used by thousands of engineers: AI applications, MCP servers, knowledge bases and integrations. The AI ones are written in Python with FastAPI and LangChain, the classic ones in Java with Spring.', pl: 'Tworzę i utrzymuję kilkanaście wewnętrznych serwisów, z których korzystają tysiące inżynierów: aplikacje AI, serwery MCP, bazy wiedzy i integracje. Serwisy AI piszę w Pythonie z FastAPI i LangChain, klasyczne w Javie ze Springiem.' },
+        { en: 'Knowledge bases built from internal documentation, with vector and hybrid search and their own ETL pipelines, cut the time to find information from hours to a few minutes.', pl: 'Bazy wiedzy z wewnętrznej dokumentacji, z wyszukiwaniem wektorowym i hybrydowym oraz własnymi pipeline’ami ETL, skróciły szukanie informacji z godzin do kilku minut.' },
+        { en: 'I automated the review of third-party packages for AI agents. Requests used to wait days for a manual check. Now a team of agents does a semantic and security review for a few dollars per package.', pl: 'Zautomatyzowałem weryfikację zewnętrznych paczek dla agentów AI. Zgłoszenia czekały na ręczne sprawdzenie całymi dniami. Teraz zespół agentów robi przegląd semantyczny i przegląd bezpieczeństwa za kilka dolarów na paczkę.' },
+        { en: 'I automate the work of other teams with AI agents. Preparing a list of changes, for example, went from hours to minutes.', pl: 'Automatyzuję procesy innych zespołów agentami AI. Na przykład przygotowanie listy zmian trwa minuty zamiast godzin.' },
+        { en: 'All of it runs on Kubernetes in Azure. With GitOps, GitHub Actions and ArgoCD, a fix reaches production in minutes.', pl: 'Wszystko działa na Kubernetesie w Azure. Dzięki GitOps, GitHub Actions i ArgoCD poprawka trafia na produkcję w kilka minut.' },
+        { en: 'I help other teams build software with AI agents, and show colleagues how to use AI in their work.', pl: 'Pomagam innym zespołom wytwarzać oprogramowanie z agentami AI i pokazuję współpracownikom, jak korzystać z AI w pracy.' },
       ] as Text[],
-      missing: todo('what you are free to say about your work, with two or three results in numbers', 'co możesz napisać o swojej pracy, z dwoma lub trzema wynikami w liczbach'),
     },
   ],
 };
@@ -305,14 +284,22 @@ export const education = {
   items: [
     {
       degree: { en: 'Master of Science in Engineering, Cybersecurity', pl: 'Magister inżynier, cyberbezpieczeństwo' },
-      dates: todo('years', 'lata'),
-      text: { en: 'Thesis: deep generative models for clean speech reconstruction in communication applications.', pl: 'Praca: głębokie modele generatywne do rekonstrukcji czystej mowy w aplikacjach komunikacyjnych.' },
+      dates: { en: 'March 2025 – October 2026', pl: 'marzec 2025 – październik 2026' },
+      points: [
+        { en: 'Final grade: 5 out of 5.', pl: 'Ocena na dyplomie: 5.' },
+        { en: 'Thesis: application of deep generative models for clean speech reconstruction in communication applications.', pl: 'Praca: zastosowanie głębokich modeli generatywnych do rekonstrukcji czystej mowy w zastosowaniach komunikacyjnych.' },
+      ] as Text[],
       project: '#speech-enhancement',
     },
     {
       degree: { en: 'Bachelor of Engineering, Information and Communication Technology', pl: 'Inżynier, teleinformatyka' },
-      dates: todo('years', 'lata'),
-      text: { en: 'Thesis: recognising hand gestures in video with machine learning. Rector’s scholarship for academic results, awarded twice.', pl: 'Praca: rozpoznawanie gestów dłoni w sekwencjach wideo metodami uczenia maszynowego. Dwukrotnie stypendium rektora za wyniki w nauce.' },
+      dates: { en: 'October 2021 – February 2025', pl: 'październik 2021 – luty 2025' },
+      points: [
+        { en: 'Final grade: 5 out of 5.', pl: 'Ocena na dyplomie: 5.' },
+        { en: 'Thesis: recognition of hand gestures in video sequences using machine learning methods. It received a distinction in the 2025 competition of the Director of the Institute of Telecommunications for the best engineering thesis.', pl: 'Praca: rozpoznawanie gestów ręki w sekwencjach wideo za pomocą metod uczenia maszynowego. Wyróżniona w konkursie Dyrektora Instytutu Telekomunikacji na najlepszą pracę inżynierską 2025.' },
+        { en: 'Rector’s scholarship for academic results in the second and third year.', pl: 'Stypendium rektora za wyniki w nauce na drugim i trzecim roku.' },
+        { en: 'Member of the Telephoners student research group in the third year.', pl: 'Członek koła naukowego Telephoners na trzecim roku.' },
+      ] as Text[],
       project: '#gestures',
     },
   ],
@@ -325,11 +312,11 @@ export const skills = {
   title: { en: 'Skills', pl: 'Umiejętności' },
   columns: { area: { en: 'Area', pl: 'Obszar' }, tools: { en: 'Tools', pl: 'Narzędzia' }, where: { en: 'Where I used them', pl: 'Gdzie ich używałem' } },
   rows: [
-    { area: { en: 'Backend', pl: 'Backend' }, tools: 'Java, Spring Boot, Python, FastAPI, Flask, PostgreSQL, REST', where: { en: 'At work, Culinary agent, Phishing link detection, Sports tournament database', pl: 'W pracy, Agent kulinarny, Wykrywanie linków phishingowych, Baza turniejów sportowych' } },
-    { area: { en: 'Generative AI', pl: 'Generatywna AI' }, tools: 'LangChain, Spring AI, MCP, Gemini, Claude Code', where: { en: 'At work, Culinary agent', pl: 'W pracy, Agent kulinarny' } },
-    { area: { en: 'Machine learning', pl: 'Uczenie maszynowe' }, tools: 'PyTorch Lightning, TensorFlow, scikit-learn, pandas', where: { en: 'Both theses, Phishing link detection', pl: 'Obie prace dyplomowe, Wykrywanie linków phishingowych' } },
-    { area: { en: 'Cloud and delivery', pl: 'Chmura i wdrożenia' }, tools: 'Azure, Kubernetes (AKS), GitOps, Docker, GitHub Actions', where: { en: 'At work, Never debug on prod', pl: 'W pracy, Never debug on prod' } },
-    { area: { en: 'Security', pl: 'Bezpieczeństwo' }, tools: 'Post-quantum cryptography, DNSSEC, container security', toolsPl: 'Kryptografia postkwantowa, DNSSEC, bezpieczeństwo kontenerów', where: { en: 'Post-quantum benchmark, DNS attacks and DNSSEC, Docker escape', pl: 'Benchmark kryptografii postkwantowej, Ataki na DNS i DNSSEC, Ucieczka z Dockera' } },
+    { area: { en: 'Generative AI', pl: 'Generatywna AI' }, tools: 'AI agents, RAG, MCP, LangChain, Spring AI, Azure OpenAI, Gemini, Claude Code', toolsPl: 'Agenci AI, RAG, MCP, LangChain, Spring AI, Azure OpenAI, Gemini, Claude Code', where: { en: 'At work, Culinary agent', pl: 'W pracy, Agent kulinarny' } },
+    { area: { en: 'Backend', pl: 'Backend' }, tools: 'Python, FastAPI, Java, Spring Boot, REST, ETL pipelines, PostgreSQL, Azure Cosmos DB', toolsPl: 'Python, FastAPI, Java, Spring Boot, REST, pipeline’y ETL, PostgreSQL, Azure Cosmos DB', where: { en: 'At work, Culinary agent, Sports tournament database', pl: 'W pracy, Agent kulinarny, Baza turniejów sportowych' } },
+    { area: { en: 'Cloud and delivery', pl: 'Chmura i wdrożenia' }, tools: 'Azure, Kubernetes (AKS), Docker, GitOps, GitHub Actions, ArgoCD', where: { en: 'At work, Never debug on prod', pl: 'W pracy, Never debug on prod' } },
+    { area: { en: 'Machine learning', pl: 'Uczenie maszynowe' }, tools: 'PyTorch, SpeechBrain, TensorFlow, scikit-learn, pandas', where: { en: 'Both theses, Phishing link detection', pl: 'Obie prace dyplomowe, Wykrywanie linków phishingowych' } },
+    { area: { en: 'Security', pl: 'Bezpieczeństwo' }, tools: 'Supply-chain security review, post-quantum cryptography, container security, DNSSEC', toolsPl: 'Przegląd bezpieczeństwa zewnętrznych paczek, kryptografia postkwantowa, bezpieczeństwo kontenerów, DNSSEC', where: { en: 'At work, Post-quantum benchmark, Docker escape, DNS attacks and DNSSEC', pl: 'W pracy, Benchmark kryptografii postkwantowej, Ucieczka z Dockera, Ataki na DNS i DNSSEC' } },
     { area: { en: 'Web and blockchain', pl: 'Web i blockchain' }, tools: 'React, TypeScript, Solidity, Hardhat', where: { en: 'Digital notary, this site', pl: 'Cyfrowy notariusz, ta strona' } },
   ] as { area: Text; tools: string; toolsPl?: string; where: Text }[],
 };
@@ -337,20 +324,18 @@ export const skills = {
 export const about = {
   title: { en: 'About me', pl: 'O mnie' },
   photo: { en: 'Hubert Mąka', pl: 'Hubert Mąka' },
-  photoTodo: todo('newer photo', 'nowsze zdjęcie'),
   text: [
     { en: 'I like work that sits between backend engineering, machine learning and security, and most of my projects mix at least two of them.', pl: 'Lubię pracę na styku backendu, uczenia maszynowego i bezpieczeństwa. Większość moich projektów łączy co najmniej dwa z tych obszarów.' },
-    { en: 'Away from the keyboard you will find me hiking or on a mountain bike.', pl: 'Z dala od klawiatury chodzę po górach albo jeżdżę na rowerze górskim.' },
-    { en: 'I speak Polish and English.', pl: 'Mówię po polsku i angielsku.' },
+    { en: 'Away from the keyboard I run, hike in the mountains and go to the gym.', pl: 'Z dala od klawiatury biegam, chodzę po górach i na siłownię.' },
+    { en: 'Polish is my first language, and I speak English at B2 level.', pl: 'Mówię po polsku i po angielsku (B2).' },
   ] as Text[],
-  missing: todo('current English level', 'aktualny poziom angielskiego'),
 };
 
 export const contact = {
   title: { en: 'Write to me', pl: 'Napisz do mnie' },
   footer: {
-    en: 'The speech comes from the EARS dataset and the noise from WHAM!. I mixed them, ran them through the model, evened out the volume and converted them to MP3. This site sets no cookies and collects no data.',
-    pl: 'Mowa pochodzi ze zbioru EARS, a hałas z WHAM!. Nagrania zmiksowałem, przepuściłem przez model, wyrównałem ich głośność i zapisałem jako MP3. Strona nie używa ciasteczek i nie zbiera danych.',
+    en: 'The speech comes from the EARS dataset and the noise from WHAM!. I mixed them, ran them through the model, evened out the volume and converted them to MP3. This site sets no cookies and collects no data. If you change the theme, only your browser remembers it.',
+    pl: 'Mowa pochodzi ze zbioru EARS, a hałas z WHAM!. Nagrania zmiksowałem, przepuściłem przez model, wyrównałem ich głośność i zapisałem jako MP3. Strona nie używa ciasteczek i nie zbiera danych. Jeśli zmienisz motyw, zapamięta go tylko Twoja przeglądarka.',
   },
   credits: [
     { label: 'EARS', href: 'https://github.com/facebookresearch/ears_dataset' },
@@ -364,6 +349,21 @@ export const more = {
   intro: { en: 'Smaller and earlier work. Pick a technology to narrow the list.', pl: 'Mniejsze i wcześniejsze prace. Wybierz technologię, żeby zawęzić listę.' },
 };
 
+export const future = {
+  title: { en: 'Future projects', pl: 'Przyszłe projekty' },
+  intro: { en: 'Planned, not built yet.', pl: 'Zaplanowane, jeszcze niezbudowane.' },
+  items: [
+    {
+      id: 'sport-agent',
+      title: { en: 'Sport agent', pl: 'Agent sportowy' },
+      text: [
+        { en: 'An agent that plans training towards a goal, such as a running race. It will collect data from different sources, for example Garmin, and combine health data with the training you have already done.', pl: 'Agent, który planuje treningi pod konkretny cel, na przykład bieg. Zbierze dane z różnych źródeł, choćby z Garmina, i połączy dane o zdrowiu z dotychczasowymi treningami.' },
+        { en: 'For running, it will suggest different kinds of sessions and place them in your calendar, so that the plan fits both your needs and your week.', pl: 'W bieganiu zaproponuje różne rodzaje jednostek i rozłoży je w kalendarzu tak, żeby plan pasował do potrzeb i do tygodnia.' },
+      ] as Text[],
+    },
+  ],
+};
+
 export const comparison = {
   title: { en: 'All models compared in the thesis', pl: 'Wszystkie modele porównane w pracy' },
   intro: {
@@ -373,6 +373,6 @@ export const comparison = {
 };
 
 export const projectsIntro = {
-  en: 'Six projects you can try on this page. Under each demo you will find what runs live and what is recorded.',
-  pl: 'Sześć projektów do wypróbowania na tej stronie. Pod każdym demem jest napisane, co działa na żywo, a co jest nagraniem.',
+  en: 'Four of them you can try on this page, and one I am still building. Under each demo you will find what runs live and what is recorded.',
+  pl: 'Cztery można wypróbować na tej stronie, a jeden wciąż powstaje. Pod każdym demem jest napisane, co działa na żywo, a co jest nagraniem.',
 };

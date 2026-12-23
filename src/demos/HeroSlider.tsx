@@ -7,7 +7,7 @@ const texts = {
   en: {
     line: 'Line between the noisy and the cleaned recording',
     play: 'Play recording', pause: 'Pause', loading: 'Loading…',
-    help: 'Drag the line, then press play. Left of it you hear the raw recording, right of it the same voice cleaned by the model from my master’s thesis.',
+    help: 'Drag the line, then press play. Left of it you hear the raw recording, right of it the same voice cleaned by my model.',
     noisy: 'Noisy', clean: 'Cleaned',
     value: (share: number) => `${share}% noisy`,
     failed: 'The recording did not load. Check your connection and press play again.',
@@ -15,7 +15,7 @@ const texts = {
   pl: {
     line: 'Granica między zaszumionym a oczyszczonym nagraniem',
     play: 'Odtwórz nagranie', pause: 'Zatrzymaj', loading: 'Ładuję…',
-    help: 'Przesuń linię i włącz odtwarzanie. Po lewej słychać surowe nagranie, po prawej ten sam głos oczyszczony przez model z mojej pracy magisterskiej.',
+    help: 'Przesuń linię i włącz odtwarzanie. Po lewej słychać surowe nagranie, po prawej ten sam głos oczyszczony przez mój model.',
     noisy: 'Zaszumione', clean: 'Oczyszczone',
     value: (share: number) => `${share}% zaszumione`,
     failed: 'Nagranie się nie wczytało. Sprawdź połączenie i włącz odtwarzanie ponownie.',
@@ -24,7 +24,7 @@ const texts = {
 
 const REST = 46;
 
-export default function HeroSlider({ lang }: { lang: Lang }) {
+export default function HeroSlider({ lang, title }: { lang: Lang; title: string }) {
   const t = texts[lang];
   const [split, setSplit] = useState(REST);
   const splitNow = useRef(REST);
@@ -55,11 +55,11 @@ export default function HeroSlider({ lang }: { lang: Lang }) {
       <div className="split">
         <div className="split-half split-noisy" style={{ clipPath: `inset(0 ${100 - split}% 0 0)` }}>
           <div className="spectrogram" style={{ '--mask': 'url(/spectrograms/a-noisy.webp)' } as React.CSSProperties} />
-          <span className="tag split-label" style={{ left: '0.8rem' }}>{t.noisy}</span>
+          <span className="split-label split-label-left">{t.noisy}</span>
         </div>
         <div className="split-half split-clean" style={{ clipPath: `inset(0 0 0 ${split}%)` }}>
           <div className="spectrogram" style={{ '--mask': 'url(/spectrograms/a-enhanced.webp)' } as React.CSSProperties} />
-          <span className="tag split-label" style={{ right: '0.8rem' }}>{t.clean}</span>
+          <span className="split-label split-label-right">{t.clean}</span>
         </div>
         <div className="playhead" ref={playhead} hidden={!playing} />
         <input
@@ -78,7 +78,7 @@ export default function HeroSlider({ lang }: { lang: Lang }) {
         <button className="button button-main" type="button" aria-busy={loading} onClick={playing || loading ? pause : () => void play()}>
           {playing || loading ? <PauseIcon /> : <PlayIcon />}{loading ? t.loading : playing ? t.pause : t.play}
         </button>
-        <p role={failed ? 'alert' : undefined}>{failed ? t.failed : t.help}</p>
+        <p role={failed ? 'alert' : undefined}>{failed ? t.failed : <><strong>{title}.</strong> {t.help}</>}</p>
       </div>
     </div>
   );

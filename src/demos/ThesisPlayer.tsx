@@ -5,6 +5,8 @@ import { PauseIcon, PlayIcon } from './icons.tsx';
 import { usePlayer } from './usePlayer.ts';
 
 const clips = [
+  { key: 'g', snr: -0.2 },
+  { key: 'f', snr: 3 },
   { key: 'e', snr: 6 },
   { key: 'd', snr: 8.1 },
   { key: 'c', snr: 14.3 },
@@ -17,13 +19,13 @@ const versions = [
 ];
 const texts = {
   en: {
-    clip: 'Voice, and how much louder it is than the noise', voice: 'Voice',
+    clip: 'How much louder the voice is than the noise (0 dB: equally loud)',
     names: ['Noisy', 'Cleaned', 'Original'], details: ['what the model gets', 'what the model returns', 'clean recording, for reference'],
     play: 'Play', pause: 'Pause', loading: 'Loading…', help: 'Pick a version while it plays. The position stays the same.',
     failed: 'The recording did not load. Check your connection and press play again.',
   },
   pl: {
-    clip: 'Głos i to, o ile jest głośniejszy od szumu', voice: 'Głos',
+    clip: 'O ile głos jest głośniejszy od szumu (0 dB: tak samo głośny)',
     names: ['Zaszumione', 'Oczyszczone', 'Oryginał'], details: ['to dostaje model', 'to oddaje model', 'czyste nagranie, dla porównania'],
     play: 'Odtwórz', pause: 'Zatrzymaj', loading: 'Ładuję…', help: 'Wybierz wersję w trakcie odtwarzania. Miejsce w nagraniu się nie zmieni.',
     failed: 'Nagranie się nie wczytało. Sprawdź połączenie i włącz odtwarzanie ponownie.',
@@ -47,9 +49,9 @@ export default function ThesisPlayer({ lang }: { lang: Lang }) {
       <fieldset className="choice-group">
         <legend>{t.clip}</legend>
         <div className="choices">
-          {clips.map(({ key, snr }, index) => (
+          {clips.map(({ key, snr }) => (
             <button key={key} type="button" className="choice" aria-pressed={clip === key} onClick={() => pickClip(key)}>
-              {t.voice} {index + 1}: {number(lang, snr, 1)} dB
+              {number(lang, snr, 1)} dB
             </button>
           ))}
         </div>

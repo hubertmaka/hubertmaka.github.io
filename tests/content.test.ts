@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import * as content from '../src/content/site.ts';
+import networks from '../src/data/gesture-networks.json' with { type: 'json' };
 import gestures from '../src/data/gestures.json' with { type: 'json' };
 import models from '../src/data/models.json' with { type: 'json' };
 import pq from '../src/data/pq.json' with { type: 'json' };
@@ -18,6 +19,29 @@ test('every text has both languages', () => {
     for (const [key, child] of Object.entries(entry)) walk(child, `${path}.${key}`);
   })(content, 'content');
   assert.ok(checked > 60);
+});
+
+test('main, future and smaller projects are where they belong', () => {
+  const main = content.projects.map(({ id }) => id);
+  assert.deepEqual(main, ['speech-enhancement', 'culinary-agent', 'post-quantum', 'phishing', 'gestures']);
+  assert.ok(content.smallProjects.some(({ href }) => href.endsWith('/digital-notary')));
+  assert.deepEqual(content.future.items.map(({ id }) => id), ['sport-agent']);
+  for (const project of content.projects) {
+    // A project either has a demo, and says what in it is live, or says how far the work has got.
+    if (project.id === 'culinary-agent') assert.ok(project.status && project.status.now.length && project.status.next.length && !project.note);
+    else assert.ok(project.note && !project.status, `${project.id} does not describe its demo`);
+  }
+});
+
+test('numbers quoted in the gesture text match the thesis', () => {
+  const { solution, result } = content.projects.find(({ id }) => id === 'gestures')!;
+  for (const { test: accuracy, own, cpuSeconds } of networks.networks) {
+    for (const value of [`${(accuracy * 100).toFixed(1)}%`, `${(own * 100).toFixed(1)}%`, `${cpuSeconds} s`]) {
+      assert.ok(result.en.includes(value), `${value} is not in the English text`);
+      assert.ok(result.pl.includes(value.replace('.', ',')), `${value} is not in the Polish text`);
+    }
+  }
+  assert.ok(solution.en.includes(networks.clips.toLocaleString('en-GB')) && solution.pl.includes('148 092'));
 });
 
 test('numbers quoted in the post-quantum text match the measurements', () => {
@@ -55,8 +79,17 @@ test('all eight models have every measure', () => {
 });
 
 test('every recording has its sound and its picture', () => {
-  for (const clip of ['a', 'b', 'c', 'd', 'e']) for (const version of clip === 'a' ? ['noisy', 'enhanced'] : ['noisy', 'enhanced', 'clean']) {
+  for (const clip of ['a', 'b', 'c', 'd', 'e', 'f', 'g']) for (const version of clip === 'a' ? ['noisy', 'enhanced'] : ['noisy', 'enhanced', 'clean']) {
     for (const file of [`audio/${clip}-${version}.mp3`, `spectrograms/${clip}-${version}.webp`]) assert.ok(existsSync(new URL(`../public/${file}`, import.meta.url)), `${file} does not exist`);
+  }
+});
+
+test('every frame of the webcam app has a picture and a gesture the model knows', () => {
+  assert.equal(networks.frames.length, 6);
+  for (const { file, gesture, probability } of networks.frames) {
+    assert.ok(existsSync(new URL(`../public/gestures/${file}.webp`, import.meta.url)), `${file}.webp does not exist`);
+    assert.ok(gestures.labels.includes(gesture), `${gesture} is not one of the 27 gestures`);
+    assert.ok(probability > 0 && probability <= 1);
   }
 });
 
@@ -74,6 +107,7 @@ test('the built pages show no gaps and no dead local links', { skip: !built.ever
   for (const page of built) {
     const html = readFileSync(page, 'utf8');
     for (const marker of Object.values(content.ui.toFill)) assert.ok(!html.includes(marker), `${page.pathname} shows a placeholder`);
+    assert.ok(!/href="tel:|\+48/.test(html), `${page.pathname} shows a phone number`);
     for (const [, id] of html.matchAll(/href="#([^"]+)"/g)) assert.ok(html.includes(`id="${id}"`), `#${id} does not exist`);
     for (const [, file] of html.matchAll(/(?:(?:src|href)="|url\()(\/[^"#?)]*\.\w+)["')]/g)) assert.ok(existsSync(new URL(`../dist${file}`, import.meta.url)), `${file} does not exist`);
   }

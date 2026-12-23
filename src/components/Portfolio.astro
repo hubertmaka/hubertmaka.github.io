@@ -1,18 +1,17 @@
 ---
 import { Image } from 'astro:assets';
-import { about, comparison, contact, education, hero, isTodo, more, person, projects, projectsIntro, skills, ui, work, type Lang } from '../content/site.ts';
+import { about, comparison, contact, education, future, hero, more, person, projects, projectsIntro, skills, ui, work, type Lang } from '../content/site.ts';
 import Base from '../layouts/Base.astro';
 import Header from './Header.astro';
 import Project from './Project.astro';
-import Window from './Window.astro';
+import Drawing from './Drawing.astro';
 import Todo from './Todo.astro';
 import HeroSlider from '../demos/HeroSlider.tsx';
 import ThesisPlayer from '../demos/ThesisPlayer.tsx';
 import ModelComparison from '../demos/ModelComparison.tsx';
-import RecipeDemo from '../demos/RecipeDemo.tsx';
 import PqBench from '../demos/PqBench.tsx';
-import NotaryDemo from '../demos/NotaryDemo.tsx';
 import PhishingCheck from '../demos/PhishingCheck.tsx';
+import GestureFrames from '../demos/GestureFrames.tsx';
 import GestureMatrix from '../demos/GestureMatrix.tsx';
 import WorkList from '../demos/WorkList.tsx';
 import portrait from '../assets/hubert-maka.jpg';
@@ -25,22 +24,20 @@ const dev = import.meta.env.DEV;
   <Header lang={lang} />
   <main id="content">
     <section class="hero" id="top" aria-label={person.name}>
-      <div class="hero-art" aria-hidden="true"><span class="engraving" style="--mask:url(/art/sunburst.webp)"></span></div>
-      <h1 class="hero-name">{person.name}</h1>
-      <p class="hero-lead">{hero.lead[lang]}</p>
-      <p class="button-row hero-actions">
-        <a class="button button-light" href="#projects">{ui.seeProjects[lang]}</a>
-        <a class="button" href={person.github}>GitHub</a>
-      </p>
-      <Window title={hero.recording[lang]} tag={hero.recordingLevel[lang]}><HeroSlider lang={lang} client:load /></Window>
-      <div class="hero-side">
-        <p>{hero.side[lang]}</p>
-        <p class="hero-links">
-          <a href={person.linkedin}>LinkedIn</a>
-          <a href={`mailto:${person.email}`}>E-mail</a>
-          {typeof cv === 'string' ? <a href={cv}>CV (PDF)</a> : <Todo value={cv} lang={lang} />}
-        </p>
+      <div class="hero-text">
+        <h1 class="hero-name">{person.name}</h1>
+        <div class="hero-about">
+          <p class="hero-lead">{hero.lead[lang]}</p>
+          <p class="hero-side">{hero.side[lang]}</p>
+          <p class="button-row">
+            <a class="button button-main" href="#projects">{ui.seeProjects[lang]}</a>
+            <a class="button" href={person.github}>GitHub</a>
+            <a class="button" href={person.linkedin}>LinkedIn</a>
+            {typeof cv === 'string' ? <a class="button" href={cv}>CV (PDF)</a> : <Todo value={cv} lang={lang} />}
+          </p>
+        </div>
       </div>
+      <HeroSlider lang={lang} title={`${hero.recording[lang]}, ${hero.recordingLevel[lang]}`} client:load />
     </section>
 
     <section id="projects" aria-labelledby="projects-title">
@@ -54,24 +51,23 @@ const dev = import.meta.env.DEV;
                 <span class="tag">{project.short[lang]}</span>
                 <strong>{project.title[lang]}</strong>
                 <span>{project.summary[lang]}</span>
-                <span class="tile" aria-hidden="true"><span class="engraving" style={`--mask:url(/art/${project.id}.webp)`}></span></span>
+                <span class="tile"><Drawing id={project.id} /></span>
               </a>
             </li>
           ))}
         </ul>
       </div>
-      {projects.map((project, index) => (
+      {projects.map((project) => (
         <>
-        <Project project={project} lang={lang} night={index % 2 === 0}>
+        <Project project={project} lang={lang}>
           {project.id === 'speech-enhancement' && <ThesisPlayer lang={lang} client:visible={{ rootMargin: '600px' }} />}
-          {project.id === 'culinary-agent' && <RecipeDemo lang={lang} client:visible={{ rootMargin: '600px' }} />}
           {project.id === 'post-quantum' && <PqBench lang={lang} client:visible={{ rootMargin: '600px' }} />}
-          {project.id === 'digital-notary' && <NotaryDemo lang={lang} client:visible={{ rootMargin: '600px' }} />}
           {project.id === 'phishing' && <PhishingCheck lang={lang} client:visible={{ rootMargin: '600px' }} />}
+          {project.id === 'gestures' && <GestureFrames lang={lang} client:visible={{ rootMargin: '600px' }} />}
           {project.id === 'gestures' && <GestureMatrix lang={lang} client:visible={{ rootMargin: '600px' }} />}
         </Project>
         {project.id === 'speech-enhancement' && (
-          <section class="section night compare" id="models" aria-labelledby="models-title">
+          <section class="section" id="models" aria-labelledby="models-title">
             <h3 class="project-title" id="models-title">{comparison.title[lang]}</h3>
             <p class="section-intro">{comparison.intro[lang]}</p>
             <ModelComparison lang={lang} client:visible={{ rootMargin: '600px' }} />
@@ -81,7 +77,21 @@ const dev = import.meta.env.DEV;
       ))}
     </section>
 
-    <section class="section night" aria-labelledby="more-title">
+    <section class="section" id="future" aria-labelledby="future-title">
+      <h2 class="section-title" id="future-title">{future.title[lang]}</h2>
+      <p class="section-intro">{future.intro[lang]}</p>
+      {future.items.map((item) => (
+        <article class="planned" id={item.id}>
+          <div class="tile"><Drawing id={item.id} /></div>
+          <div class="planned-text">
+            <h3 class="project-title">{item.title[lang]}</h3>
+            {item.text.map((text) => <p>{text[lang]}</p>)}
+          </div>
+        </article>
+      ))}
+    </section>
+
+    <section class="section" aria-labelledby="more-title">
       <h2 class="section-title" id="more-title">{more.title[lang]}</h2>
       <p class="section-intro">{more.intro[lang]}</p>
       <WorkList lang={lang} client:visible={{ rootMargin: '600px' }} />
@@ -94,18 +104,17 @@ const dev = import.meta.env.DEV;
           <div class="timeline-item">
             <div>
               <h3>{job.role[lang]}</h3>
-              {(dev || !isTodo(job.company) || !isTodo(job.dates)) && <p class="timeline-meta"><Todo value={job.company} lang={lang} /> <Todo value={job.dates} lang={lang} /></p>}
+              <p class="timeline-meta">{job.company[lang]}<br />{job.dates[lang]}</p>
             </div>
             <ul>
               {job.points.map((point) => <li>{point[lang]}</li>)}
-              {dev && <li><Todo value={job.missing} lang={lang} /></li>}
             </ul>
           </div>
         ))}
       </div>
     </section>
 
-    <section class="section night" id="education" aria-labelledby="education-title">
+    <section class="section" id="education" aria-labelledby="education-title">
       <h2 class="section-title" id="education-title">{education.title[lang]}</h2>
       <p class="section-intro">{education.school[lang]}</p>
       <div class="timeline">
@@ -113,11 +122,11 @@ const dev = import.meta.env.DEV;
           <div class="timeline-item">
             <div>
               <h3>{item.degree[lang]}</h3>
-              {(dev || !isTodo(item.dates)) && <p class="timeline-meta"><Todo value={item.dates} lang={lang} /></p>}
+              <p class="timeline-meta">{item.dates[lang]}</p>
             </div>
             <div>
-              <p>{item.text[lang]}</p>
-              <p><a href={item.project}>{education.thesis[lang]}</a></p>
+              <ul>{item.points.map((point) => <li>{point[lang]}</li>)}</ul>
+              <p class="timeline-link"><a href={item.project}>{education.thesis[lang]}</a></p>
             </div>
           </div>
         ))}
@@ -135,29 +144,25 @@ const dev = import.meta.env.DEV;
       </table>
     </section>
 
-    <section class="section night" aria-labelledby="about-title">
+    <section class="section" aria-labelledby="about-title">
       <h2 class="section-title" id="about-title">{about.title[lang]}</h2>
       <div class="about">
         <div>
-          <div class="portrait"><Image src={portrait} alt={about.photo[lang]} widths={[336, 672]} sizes="21rem" /></div>
-          <Todo value={about.photoTodo} lang={lang} />
+          <div class="portrait"><Image src={portrait} alt={about.photo[lang]} widths={[336, 600]} sizes="21rem" /></div>
         </div>
         <div class="about-text">
           {about.text.map((text) => <p>{text[lang]}</p>)}
-          {dev && <p><Todo value={about.missing} lang={lang} /></p>}
         </div>
       </div>
     </section>
   </main>
 
   <footer class="site-end">
-    <span class="engraving end-art" style="--mask:url(/art/sunburst.webp)" aria-hidden="true"></span>
     <section class="contact" id="contact" aria-labelledby="contact-title">
       <h2 class="section-title" id="contact-title">{contact.title[lang]}</h2>
       <a class="contact-mail" href={`mailto:${person.email}`}>{person.email}</a>
-      <p class="contact-links"><a class="button button-light" href={person.linkedin}>LinkedIn</a><a class="button" href={person.github}>GitHub</a></p>
+      <p class="contact-links"><a class="button" href={person.linkedin}>LinkedIn</a><a class="button" href={person.github}>GitHub</a></p>
     </section>
-    <p class="end-name" aria-hidden="true">{person.name}</p>
     <div class="site-footer"><p>{contact.footer[lang]}</p><p>{contact.credits.map(({ label, href }) => <a href={href}>{label}</a>)}</p></div>
   </footer>
 </Base>

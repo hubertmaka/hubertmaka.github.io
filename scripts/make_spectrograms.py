@@ -10,14 +10,17 @@ from PIL import Image
 from scipy.io import wavfile
 from scipy.signal import stft
 
-# "a" opens the page. The rest are, for each of the four test speakers, the example with the highest DNSMOS after cleaning.
-CLIPS = {"a": "01_00313_12.2dB", "b": "02_00551_14.4dB", "c": "04_00212_14.3dB", "d": "11_00440_8.1dB", "e": "09_00220_6.0dB"}
+# "a" opens the page. "b" to "e" are, for each of the four test speakers, the example with the highest DNSMOS after cleaning.
+# "f" and "g" are noisier. High DNSMOS is not enough there: words get lost, so these two were picked by what Whisper still understands.
+CLIPS = {"a": "01_00313_12.2dB", "b": "02_00551_14.4dB", "c": "04_00212_14.3dB", "d": "11_00440_8.1dB", "e": "09_00220_6.0dB",
+         "f": "16_00255_3.0dB", "g": "19_00080_-0.2dB"}
 repo, out = Path(sys.argv[1]), Path(sys.argv[2])
-WIDTH, HEIGHT = 1400, 200
+SIZES = {"a": (2800, 360)}  # the opening picture is as wide as the window
+USUAL = (1400, 200)
 
-def mel_bank(n_fft_bins, rate):
+def mel_bank(n_fft_bins, rate, height):
     mel = lambda f: 2595 * np.log10(1 + f / 700)
-    edges = 700 * (10 ** (np.linspace(mel(60), mel(rate / 2), HEIGHT + 2) / 2595) - 1)
+    edges = 700 * (10 ** (np.linspace(mel(60), mel(rate / 2), height + 2) / 2595) - 1)
     freqs = np.linspace(0, rate / 2, n_fft_bins)
     bank = np.array([np.interp(freqs, [lo, mid, hi], [0, 1, 0]) for lo, mid, hi in zip(edges, edges[1:], edges[2:])])
     return bank / np.maximum(bank.sum(1, keepdims=True), 1e-9)
@@ -27,15 +30,16 @@ def load(path):
     return rate, x.astype(np.float64) / (32768 if x.dtype == np.int16 else 1)
 
 for key, folder in CLIPS.items():
+    width, height = SIZES.get(key, USUAL)
     # One gain per recording, the same for all its versions: clips become equally loud, the comparison stays fair.
     versions = [load(repo / "examples" / "test" / folder / f"{kind}.wav")[1] for kind in ("noisy", "enhanced", "clean")]
     gain = min(0.06 / np.sqrt((versions[0] ** 2).mean()), 0.89 / max(np.abs(x).max() for x in versions))
     for kind in ("noisy", "enhanced", "clean")[: 2 if key == "a" else 3]:  # the opening has no original to compare
         source = repo / "examples" / "test" / folder / f"{kind}.wav"
         rate, x = load(source)
-        hop = max(1, len(x) // WIDTH)
+        hop = max(1, len(x) // width)
         _, _, z = stft(x, rate, nperseg=1024, noverlap=1024 - hop, nfft=2048)
-        power = mel_bank(z.shape[0], rate) @ (np.abs(z[:, :WIDTH]) ** 2)
+        power = mel_bank(z.shape[0], rate, height) @ (np.abs(z[:, :width]) ** 2)
         level = 10 * np.log10(power + 1e-12)
         top = np.percentile(level, 99.7)
         alpha = np.clip((level - (top - 52)) / 52, 0, 1) ** 1.35

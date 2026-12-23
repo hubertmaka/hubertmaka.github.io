@@ -1,0 +1,11 @@
+---
+// The SVG goes into the page itself, so its lines take the colours of the theme.
+interface Props { id: string }
+const { id } = Astro.props;
+const files = import.meta.glob<string>('../art/*.svg', { query: '?raw', import: 'default', eager: true });
+const source = files[`../art/${id}.svg`];
+if (!source) throw new Error(`src/art/${id}.svg does not exist`);
+const fillsFrame = ['speech-enhancement', 'gestures'].includes(id); // their lines run off the edges
+const svg = source.replace('<svg ', `<svg class="drawing" aria-hidden="true"${fillsFrame ? ' preserveAspectRatio="xMidYMid slice"' : ''} `);
+---
+<Fragment set:html={svg} />
