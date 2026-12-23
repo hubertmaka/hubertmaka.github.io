@@ -28,7 +28,6 @@ export const ui = {
   skip: { en: 'Skip to content', pl: 'Przejdź do treści' },
   nav: {
     projects: { en: 'Projects', pl: 'Projekty' },
-    models: { en: 'Models', pl: 'Modele' },
     experience: { en: 'Experience', pl: 'Doświadczenie' },
     skills: { en: 'Skills', pl: 'Umiejętności' },
     contact: { en: 'Contact', pl: 'Kontakt' },
