@@ -148,7 +148,7 @@ const dev = import.meta.env.DEV;
       <h2 class="section-title" id="about-title">{about.title[lang]}</h2>
       <div class="about">
         <div>
-          <div class="portrait"><Image src={portrait} alt={about.photo[lang]} widths={[336, 600]} sizes="21rem" /></div>
+          <div class="portrait"><Image src={portrait} alt={about.photo[lang]} widths={[336, 672]} sizes="21rem" /></div>
         </div>
         <div class="about-text">
           {about.text.map((text) => <p>{text[lang]}</p>)}
