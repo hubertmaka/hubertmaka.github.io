@@ -77,7 +77,7 @@ export default function PhishingCheck({ lang }: { lang: Lang }) {
           {examples.map((example) => <button key={example.key} type="button" className="choice" aria-pressed={link === example.link} onClick={() => setLink(example.link)}>{t[example.key]}</button>)}
         </div>
       </fieldset>
-      {!result && <p className="demo-text" role="status">{failed ? t.failed : forest ? t.empty : t.loading}</p>}
+      {!result && <p className={forest || failed ? 'demo-text' : 'demo-text verdict-space'} role="status">{failed ? t.failed : forest ? t.empty : t.loading}</p>}
       {result && (
         <>
           <div className="verdict" role="status">

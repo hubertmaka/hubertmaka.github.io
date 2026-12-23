@@ -1,20 +1,22 @@
 import { useState } from 'react';
 import type { Lang } from '../content/site.ts';
+import thesis from '../data/gesture-networks.json';
 import data from '../data/gestures.json';
-import { percent } from '../lib/format.ts';
-
-const polish = ['Przesunięcie dłoni w lewo', 'Przesunięcie dłoni w prawo', 'Przesunięcie dłoni w dół', 'Przesunięcie dłoni w górę', 'Odepchnięcie dłonią', 'Przyciągnięcie dłonią', 'Dwa palce w lewo', 'Dwa palce w prawo', 'Dwa palce w dół', 'Dwa palce w górę', 'Odepchnięcie dwoma palcami', 'Przyciągnięcie dwoma palcami', 'Kręcenie dłonią do przodu', 'Kręcenie dłonią do tyłu', 'Obrót dłoni w prawo', 'Obrót dłoni w lewo', 'Powiększanie całą dłonią', 'Pomniejszanie całą dłonią', 'Powiększanie dwoma palcami', 'Pomniejszanie dwoma palcami', 'Kciuk w górę', 'Kciuk w dół', 'Machanie dłonią', 'Znak stop', 'Bębnienie palcami', 'Brak gestu', 'Inna czynność'];
+import { number, percent } from '../lib/format.ts';
+import { gestureNames } from '../lib/gestures.ts';
 
 const texts = {
   en: {
     pick: 'Show the model this gesture', answers: 'What the model answered', right: 'correct', wrong: 'mistaken for another gesture',
     axis: 'Rows: the real gesture. Columns: the model’s answer. Click a row.', matrix: 'Confusion matrix of 27 gestures',
     rest: 'Other answers', hardest: 'Show the hardest gesture',
+    columns: ['Network', 'Jester test set', 'My own clips', 'One clip on a laptop CPU'], details: 'Answers of the 3D network',
   },
   pl: {
     pick: 'Pokaż modelowi ten gest', answers: 'Co odpowiedział model', right: 'poprawnie', wrong: 'pomylony z innym gestem',
     axis: 'Wiersze: prawdziwy gest. Kolumny: odpowiedź modelu. Kliknij wiersz.', matrix: 'Macierz pomyłek dla 27 gestów',
     rest: 'Inne odpowiedzi', hardest: 'Pokaż najtrudniejszy gest',
+    columns: ['Sieć', 'Zbiór testowy Jester', 'Moje nagrania', 'Jedno nagranie na CPU laptopa'], details: 'Odpowiedzi sieci 3D',
   },
 };
 
@@ -24,12 +26,22 @@ const hardest = data.matrix.reduce((worst, row, index) => (row[index]! < data.ma
 export default function GestureMatrix({ lang }: { lang: Lang }) {
   const t = texts[lang];
   const [row, setRow] = useState(0);
-  const names = lang === 'pl' ? polish : data.labels;
+  const names = gestureNames(lang);
   const answers = data.matrix[row]!.map((share, index) => ({ share, index })).filter(({ share }) => share > 0).sort((a, b) => b.share - a.share);
   const top = answers.slice(0, 5);
   const rest = 1 - top.reduce((sum, { share }) => sum + share, 0);
 
   return (
+    <>
+    <table className="networks">
+      <thead><tr>{t.columns.map((column) => <th key={column} scope="col">{column}</th>)}</tr></thead>
+      <tbody>
+        {thesis.networks.map(({ name, test, own, cpuSeconds }) => (
+          <tr key={name}><th scope="row">{name}</th><td>{percent(lang, test, 1)}</td><td>{percent(lang, own, 1)}</td><td>{number(lang, cpuSeconds, 1)} s</td></tr>
+        ))}
+      </tbody>
+    </table>
+    <h4 className="demo-heading" style={{ margin: 0 }}>{t.details}</h4>
     <div className="matrix-layout">
       <figure>
         <svg className="matrix" viewBox={`0 0 ${size} ${size}`} role="img" aria-label={t.matrix}
@@ -68,5 +80,6 @@ export default function GestureMatrix({ lang }: { lang: Lang }) {
         </ul>
       </div>
     </div>
+    </>
   );
 }

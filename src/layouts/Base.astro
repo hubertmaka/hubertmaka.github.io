@@ -8,7 +8,7 @@ interface Props { lang: Lang; title?: string }
 const { lang, title = ui.title[lang] } = Astro.props;
 const here = new URL(Astro.url.pathname, Astro.site);
 const card = new URL('/og.png', Astro.site);
-const profile = { '@context': 'https://schema.org', '@type': 'Person', name: person.name, url: Astro.site, jobTitle: 'Software engineer', sameAs: [person.github, person.linkedin] };
+const profile = { '@context': 'https://schema.org', '@type': 'Person', name: person.name, url: Astro.site, jobTitle: 'Software Engineer', worksFor: { '@type': 'Organization', name: 'Motorola Solutions' }, sameAs: [person.github, person.linkedin] };
 ---
 <!doctype html>
 <html lang={lang}>
@@ -27,10 +27,16 @@ const profile = { '@context': 'https://schema.org', '@type': 'Person', name: per
     <meta property="og:url" content={here} />
     <meta property="og:image" content={card} />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="theme-color" content="#0c0c22" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#14161a" media="(prefers-color-scheme: dark)" />
+    <script is:inline>
+      // Before the first paint, so that a stored theme does not flash.
+      try { const theme = localStorage.getItem('theme'); if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme; } catch { /* storage is blocked */ }
+    </script>
     <script type="application/ld+json" set:html={JSON.stringify(profile)} />
   </head>
   <body>
+    <div class="voice-lines" aria-hidden="true"></div>
     <a class="skip-link" href="#content">{ui.skip[lang]}</a>
     <slot />
   </body>

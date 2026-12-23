@@ -1,9 +1,10 @@
 ---
 import { ui, type Lang, type Project } from '../content/site.ts';
-import Todo from './Todo.astro';
-import Window from './Window.astro';
-interface Props { project: Project; lang: Lang; night: boolean }
-const { project, lang, night } = Astro.props;
+import Panel from './Panel.astro';
+import ProjectStatus from './ProjectStatus.astro';
+interface Props { project: Project; lang: Lang }
+const { project, lang } = Astro.props;
+const { note, status } = project;
 const facts = [
   [ui.problem, project.problem],
   [ui.solution, project.solution],
@@ -11,7 +12,7 @@ const facts = [
   [ui.builtWith, { en: project.tech.join(', '), pl: project.tech.join(', ') }],
 ] as const;
 ---
-<article class:list={['project', { night }]} id={project.id} aria-labelledby={`${project.id}-title`}>
+<article class="project" id={project.id} aria-labelledby={`${project.id}-title`}>
   <div class="project-copy">
     <header>
       <p class="tag">{project.kind[lang]}</p>
@@ -22,10 +23,10 @@ const facts = [
       {facts.map(([name, text]) => <div><dt>{name[lang]}</dt><dd>{text[lang]}</dd></div>)}
     </dl>
     <p class="project-links">{project.links.map(({ label, href }) => <a class="button" href={href}>{label[lang]}</a>)}</p>
-    <Todo value={project.missing} lang={lang} />
   </div>
-  <div>
-    <Window title={project.title[lang]} tag={project.note.label[lang].replace(/\.$/, '')}><div class="demo"><slot /></div></Window>
-    <p class="demo-note">{project.note.text[lang]}</p>
+  <div class="project-demo">
+    {status && <ProjectStatus id={project.id} status={status} lang={lang} />}
+    {note && <Panel label={note.label[lang].replace(/\.$/, '')}><div class="demo"><slot /></div></Panel>}
+    {note && <p class="demo-note">{note.text[lang]}</p>}
   </div>
 </article>

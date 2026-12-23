@@ -24,7 +24,7 @@ export default function WorkList({ lang }: { lang: Lang }) {
       <p className="visually-hidden" role="status">{t.shown(shown.length)}</p>
       <ul className="work-list">
         {shown.map(({ name, href, text, tech, team }) => (
-          <li key={href} className="work-item">
+          <li key={href} id={href.split('/').pop()} className="work-item">
             <div><a href={href}>{name[lang]}</a></div>
             <p>{text[lang]}</p>
             <div>{tech.join(', ')}{team && <small>{t.team}</small>}</div>

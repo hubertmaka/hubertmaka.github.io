@@ -1,0 +1,18 @@
+{
+  "source": "Engineering thesis, tables 2.1, 4.1 and 4.2, figure 4.7",
+  "clips": 148092,
+  "people": 1376,
+  "ownPerGesture": 10,
+  "networks": [
+    { "name": "3D CNN + LSTM", "test": 0.892, "own": 0.811, "cpuSeconds": 1.5, "parameters": 5832091 },
+    { "name": "MobileNetV3 + LSTM", "test": 0.798, "own": 0.756, "cpuSeconds": 0.2, "parameters": 5367963 }
+  ],
+  "frames": [
+    { "file": "stop", "gesture": "Stop Sign", "probability": 0.8843 },
+    { "file": "zoom-out", "gesture": "Zooming Out With Two Fingers", "probability": 0.6231 },
+    { "file": "two-fingers-up", "gesture": "Sliding Two Fingers Up", "probability": 0.806 },
+    { "file": "zoom-in", "gesture": "Zooming In With Full Hand", "probability": 0.8356 },
+    { "file": "roll-forward", "gesture": "Rolling Hand Forward", "probability": 0.7836 },
+    { "file": "other", "gesture": "Doing other things", "probability": 0.8754 }
+  ]
+}

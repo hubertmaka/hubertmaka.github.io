@@ -110,7 +110,7 @@ export default function ModelComparison({ lang }: { lang: Lang }) {
       <p className="compare-source">{source} {measure !== 'size' && !blind && t.fair}</p>
       <details className="numbers">
         <summary>{t.table}</summary>
-        <div className="numbers-scroll" tabIndex={0}>
+        <div className="numbers-scroll" role="region" aria-label={t.table} tabIndex={0}>
           <table>
             <thead><tr>{t.columns.map((column, index) => <th key={column} scope="col" className={index > 2 ? 'number' : undefined}>{column}</th>)}</tr></thead>
             <tbody>

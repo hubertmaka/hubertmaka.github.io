@@ -1,20 +1,20 @@
 ---
-import { ui, type Lang } from '../content/site.ts';
+import { person, ui, type Lang } from '../content/site.ts';
+import ThemeSwitch from './ThemeSwitch.astro';
 const { lang } = Astro.props as { lang: Lang };
 const other = lang === 'en' ? { href: '/pl/', code: 'pl' } : { href: '/', code: 'en' };
 ---
 <header class="site-header">
+  <a class="site-name" href="#top" aria-label={ui.toTop[lang]}>{person.name}</a>
   <nav class="site-nav" aria-label={lang === 'pl' ? 'Główne menu' : 'Main menu'}>
-    <div class="nav-side">
-      <a href="#projects">{ui.nav.projects[lang]}</a>
-      <a href="#models" class="nav-optional">{ui.nav.models[lang]}</a>
-      <a href="#experience" class="nav-optional">{ui.nav.experience[lang]}</a>
-    </div>
-    <a class="logo" href="#top" aria-label={ui.toTop[lang]}><span>Hubert</span><span>Mąka</span></a>
-    <div class="nav-side">
-      <a href="#skills" class="nav-optional">{ui.nav.skills[lang]}</a>
-      <a href="#contact">{ui.nav.contact[lang]}</a>
-      <a class="nav-language" href={other.href} hreflang={other.code} lang={other.code}>{ui.otherLanguage[lang]}</a>
-    </div>
+    <a href="#projects">{ui.nav.projects[lang]}</a>
+    <a href="#models" class="nav-optional">{ui.nav.models[lang]}</a>
+    <a href="#experience" class="nav-second">{ui.nav.experience[lang]}</a>
+    <a href="#skills" class="nav-optional">{ui.nav.skills[lang]}</a>
+    <a href="#contact" class="nav-optional">{ui.nav.contact[lang]}</a>
   </nav>
+  <div class="site-tools">
+    <ThemeSwitch lang={lang} />
+    <a class="nav-language" href={other.href} hreflang={other.code} lang={other.code} aria-label={ui.otherLanguage[lang]}><span class="wide-only">{ui.otherLanguage[lang]}</span><span class="narrow-only">{other.code.toUpperCase()}</span></a>
+  </div>
 </header>
